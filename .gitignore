@@ -1,0 +1,12 @@
+node.exe
+node_modules/
+*.zip
+*.log
+.env*
+config.json
+runtime.txt
+status.txt
+enabled
+pending
+managed-by-aio-filters
+index.*.js

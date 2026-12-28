@@ -5,7 +5,12 @@ const path = require('node:path');
 
 // Run the actual installed components with text-only substitutes for Desktop's hooks.
 const web = path.join(process.env.LOCALAPPDATA,'Programs','AIOStreams Desktop','current','web');
-const relative = fs.readFileSync(path.join(web,'index.html'),'utf8').match(/static\/js\/index\.[\w.-]+\.filters-\w+\.js/)[0];
+const relative = fs.readFileSync(path.join(web,'index.html'),'utf8').match(/static\/js\/index\.[\w.-]+\.filters-\w+\.js/)?.[0];
+assert(relative,'Install the patch before running grid tests');
+const stock = fs.readFileSync(path.join(web,relative.replace(/\.filters-\w+\.js$/,'.js')),'utf8');
+assert.equal(require('./patch.cjs').hash(stock),'71095d6633868e70a7e648ad48c49726e389f98658d707dcc2e79e3f22fc96a1',
+  'The mock grid tests require the reference Desktop build.');
+require('./install.cjs').apply(web,'check');
 const code = fs.readFileSync(path.join(web,relative),'utf8');
 const part = (a,b) => code.slice(code.indexOf(a),code.indexOf(b,code.indexOf(a)));
 const items = [
@@ -28,8 +33,9 @@ const scope = {F,D:{jsx,jsxs:jsx},pM:()=>({}),u2:()=>query,yf:noop,fh:'picker',f
   e6:()=>({stock:false}),Cq:[],CT:()=>[],CP:()=>[{}],CV:[],CW:[{kind:'Movie',label:'Movies'}],
   CK:()=> 'Movie',e4:()=>false,u4:noop,uX:noop,eo:{get:noop,set:noop},a1:1,
   ff:'page',fg:'header',CD:'tabs',O:{R:{_:noop}},U:{x:noop}};
-vm.runInNewContext(part('function aioSelect(', 'function CX(e)')+
+vm.runInNewContext(part('const useAioFilters=', 'function CX(e)')+
   part('function Tr(e){let{parentId','let Tl=['),scope);
+vm.runInNewContext(part('function aioSelect(', 'function useAioFilters('),scope);
 const ids = (order,year='',min='') => Array.from(scope.aioSelect(items,year,min,order),x=>x.Id).join('');
 assert.equal(ids('Newest'),'213');
 assert.equal(ids('Oldest'),'123');
@@ -51,8 +57,17 @@ for (const render of [()=>scope.CG({viewId:'test'}).children.children[1],()=>sco
   filtered.children[4].onClick();
   draw();
   assert.equal(calls,1);
+  query.isError=true;
+  const retry = draw()[0].children[4];
+  assert.equal(retry.children,'Retry page');
+  retry.onClick();
+  assert.equal(calls,2);
+  query.isError=false;
+  query.isFetching=true;
+  draw();
+  assert.equal(calls,2);
+  query.isFetching=false;
   filtered.children[5].onClick();
   assert.deepEqual(Array.from(draw()[1].children.items),items);
 }
 console.log('Both grids, sorting, filtering, paging, pause and reset passed.');
-

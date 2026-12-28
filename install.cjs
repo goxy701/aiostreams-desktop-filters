@@ -1,62 +1,58 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
-const vm = require('node:vm');
+const {randomUUID} = require('node:crypto');
 const assert = require('node:assert/strict');
-
+const {build,hash} = require('./patch.cjs');
 const root = path.join(process.env.LOCALAPPDATA,'Programs','AIOStreams Desktop','current','web');
-const html = path.join(root,'index.html');
-const original = 'static/js/index.9d4b4b5d52.js';
-const read = f => fs.readFileSync(f,'utf8');
-const hash = s => crypto.createHash('sha256').update(s).digest('hex');
-const index = read(html);
-const current = index.match(/static\/js\/index\.9d4b4b5d52(?:\.filters-[a-f0-9]+)?\.js/)?.[0];
-assert(current, 'Unsupported Desktop build. Nothing changed.');
-const source = read(path.join(root,original));
-assert.equal(hash(source),'71095d6633868e70a7e648ad48c49726e389f98658d707dcc2e79e3f22fc96a1');
+const read = file => fs.readFileSync(file,'utf8');
 
-function patch(code, start, end, query, items, enabled) {
-  const from = code.indexOf(start);
-  const to = code.indexOf(end,from);
-  assert(from >= 0 && to > from);
-  let body = code.slice(from,to);
-  function replace(before,after) {
-    assert.equal(body.split(before).length,2,before);
-    body = body.replace(before,()=>after);
+function atomic(file, text, validate) {
+  const tmp = file+'.'+randomUUID()+'.tmp';
+  try {
+    fs.writeFileSync(tmp,text,{flag:'wx'});
+    assert(read(tmp)===text,'Incomplete write');
+    validate();
+    fs.renameSync(tmp,file);
+  } finally {
+    fs.rmSync(tmp,{force:true});
   }
-  const raw = query+'.data?.pages.flatMap(e=>e.Items??[])??[]';
-  replace(items+'='+raw,'extra=useAioFilters('+query+','+raw+','+enabled+'),'+items+'=extra.items');
-  replace('yf(()=>{'+query+'.hasNextPage','yf(()=>{!extra.active&&'+query+'.hasNextPage');
-  replace('"800px",[','"800px",[extra.active,');
-  replace('children:[(0,D.jsx)("div",{"data-nav-start":!0','children:[extra.controls,(0,D.jsx)("div",{"data-nav-start":!0');
-  replace('!'+query+'.isLoading&&!'+items+'.length','!extra.loading&&!'+query+'.isLoading&&!'+items+'.length');
-  if (query === 'S') {
-    replace('C=u||!S.hasNextPage','C=extra.active?void 0:u||!S.hasNextPage');
-    replace('S.isError?', 'S.isError&&!S.data?');
-  }
-  return code.slice(0,from)+body+code.slice(to);
 }
 
-const discover = 'function CG(e){let t,{viewId';
-const filters = read(path.join(__dirname,'filters.js'));
-let code = patch(source,discover,'function CX(e)','S','I','!u');
-code = patch(code,'function Tr(e){let{parentId','let Tl=[','s','r','true');
-code = code.replace(discover,()=>filters+'\n'+discover);
-new vm.Script(code);
-const custom = original.replace('.js','.filters-'+hash(code).slice(0,12)+'.js');
-const mode = process.argv[2] || 'install';
-assert(['install','check','remove'].includes(mode));
-const target = mode === 'remove' ? original : custom;
-if (mode === 'check') assert.equal(current,custom);
-if (mode === 'install' && !fs.existsSync(path.join(root,custom))) {
-  fs.writeFileSync(path.join(root,custom),code,{flag:'wx'});
+function apply(web, mode='install', enabled=()=>true) {
+  assert(['install','check','remove'].includes(mode),'Unknown action');
+  const html = path.join(web,'index.html');
+  const index = read(html);
+  const matches = [...index.matchAll(/<script\b[^>]*?\bsrc=["']((?:\.\/)?static\/js\/index\.([a-zA-Z0-9_-]+)(?:\.filters-[a-f0-9]{12})?\.js)["'][^>]*>/g)];
+  assert(matches.length===1 && !/\bintegrity\s*=/i.test(matches[0][0]),'Unsupported startup page');
+  const [tag,current,version] = matches[0];
+  const original = current.replace(/\.filters-[a-f0-9]{12}\.js$/,'.js');
+  const file = relative => path.join(web,relative);
+  const source = read(file(original));
+  assert(source.length>10000,'Incomplete Desktop bundle');
+  function unchanged() {
+    assert(enabled(),'Automatic repair disabled');
+    assert(read(html)===index && read(file(original))===source, 'Desktop changed while checking. Retry later.');
+  }
+  let target = original;
+  if (mode!=='remove') {
+    const filters = read(path.join(__dirname,'filters.js')).replaceAll('\r\n','\n');
+    const code = build(source,filters);
+    target = original.replace(/\.js$/,'.filters-'+hash(code).slice(0,12)+'.js');
+    const valid = fs.existsSync(file(target)) && read(file(target))===code;
+    if (mode==='check') assert(valid && current===target,'Repair needed');
+    if (!valid) atomic(file(target),code,unchanged);
+  }
+  if (current!==target) {
+    const next = index.replace(tag,()=>tag.replace(current,target));
+    atomic(html,next,unchanged);
+    assert(read(html)===next,'Startup verification failed');
+    if (current!==original) fs.rmSync(file(current),{force:true});
+  }
+  return (target===original?'Original':'Active')+' | bundle '+version+' | '+path.basename(target);
 }
-if (target === custom) assert.equal(hash(read(path.join(root,custom))),hash(code));
-if (current !== target) {
-  const temp = html+'.filters.tmp';
-  fs.writeFileSync(temp,index.replace(current,target),{flag:'wx'});
-  fs.renameSync(temp,html);
+
+if (require.main===module) {
+  try { console.log(apply(root,process.argv[2])); }
+  catch (error) { console.error(error.message); process.exitCode=1; }
 }
-assert(read(html).includes('src="'+target+'"'));
-if (current !== target && current !== original) fs.unlinkSync(path.join(root,current));
-console.log('Verified Desktop startup script:',target);
+module.exports={apply,root,atomic};
