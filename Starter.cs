@@ -84,7 +84,7 @@ static class Starter {
         }
         string manifest = Metadata+"/stremio/"+Id(profile["metadataId"])+"/manifest.json";
         var meta=send(manifest,null);
-        Catalog.Require(((ICollection)meta["catalogs"]).Count>=53,"Metadata catalogs are not ready. Try again later.");
+        Catalog.Require(((ICollection)meta["catalogs"]).Count>=((ICollection)((Json)starter["metadata"])["catalogs"]).Count,"Metadata catalogs are not ready. Try again later.");
         foreach (Json p in (IEnumerable)config["presets"])
             if ((string)p["instanceId"]=="discovery-metadata") ((Json)p["options"])["manifestUrl"]=manifest;
         string secret=Password();
@@ -113,5 +113,5 @@ static class Starter {
         return profile;
     }
 
-    internal static void Forget() { File.Delete(Store); }
+    internal static void Forget() { Filters.RestoreLinks(); File.Delete(Store); }
 }

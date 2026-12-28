@@ -33,7 +33,7 @@ static class Catalog {
         var aliases = new Dictionary<string,int>();
         string shape = Regex.Replace(body, @"""(?:\\.|[^""\\])*""|[a-zA-Z_$][a-zA-Z0-9_$]*", m => {
             string word = m.Value;
-            if (word[0]=='"' || word.Length>3 || body[m.Index-1]=='.' ||
+            if (word[0]=='"' || word.Length>3 || (body[m.Index-1]=='.' && !(m.Index>=3 && body.Substring(m.Index-3,3)=="...")) ||
                 (body[m.Index+m.Length]==':' && ",{".Contains(body[m.Index-1].ToString()))) return word;
             if (!aliases.ContainsKey(word)) aliases.Add(word,aliases.Count);
             return "#"+aliases[word];
@@ -64,7 +64,7 @@ static class Catalog {
         Require(!source.Contains("useAioFilters") && source.StartsWith("(()=>{") && source.TrimEnd().EndsWith("})();"),
                 "Incomplete or unrecognized Desktop script");
         string discover = Component(source,@"function ([\w$]+)\(e\)\{let t,\{viewId:a,genre:n,kind:i\}",
-            "00fa325272ab8160f018669a67814c88908d79cd16dbee99370fd2f67313dfe7");
+            "e4c183c0202c21f6b54f72f3d6f4aff9c8767bd31026b680d12db09a992e9c07");
         string collection = Component(source,@"function ([\w$]+)\(e\)\{let\{parentId:t,types:a,genre:n\}=e,\{client:i\}",
             "278858e9a988e6a3fda4fb8b1111c0e1edd858556f4c69d150e52332245b571c");
         string react = Unique(discover,@"=([\w$]+)\.useMemo\(","React").Groups[1].Value;

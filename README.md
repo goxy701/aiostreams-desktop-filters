@@ -18,4 +18,10 @@ With your consent, setup creates separate logins on `aiometadata.stremio.ru` and
 
 The profile uses P2P only. Playback shares your IP and uploads to peers. To opt in, open **Settings - Player - Streaming on this device - Play torrent versions**.
 
+## Local build after v0.3.0
+
+Movies & TV includes 10 US streaming services with separate movie and series lists. Existing profiles keep their catalogs.
+
+Under **Saved profile**, you can set the Desktop and Start menu shortcuts to check filters before opening Movies & TV. Restore the original shortcuts there or uninstall filters.
+
 Build with `build.cmd`. [Report a bug](https://github.com/goxy701/aiostreams-desktop-filters/issues) without credentials or profile links.

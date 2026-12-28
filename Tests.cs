@@ -81,7 +81,7 @@ class Tests {
             apply("check");
             apply("remove");
             Check(File.ReadAllText(html)==stock && File.ReadAllText(bundle)==src);
-            string renamed=Regex.Replace(src,@"\b(CG|Tr|fh|fR|u2|yf)\b","Q$1");
+            string renamed=Regex.Replace(src,@"\b(CW|CG|Tr|fh|fR|u2|yf)\b","Q$1");
             File.WriteAllText(bundle,renamed);
             apply("install");
             Check(File.ReadAllText(Directory.GetFiles(js,"*.filters-*.js").Single()).Contains("})(F,D,Qfh,QfR)"));
@@ -102,7 +102,7 @@ class Tests {
         Func<string,object,Json> mock=(url,body)=>{
             if(body==null) {
                 Check(url.EndsWith("/stremio/"+id+"/manifest.json"));
-                return new Json{{"catalogs",new int[58]}};
+                return new Json{{"catalogs",new int[20]}};
             }
             ++writes;
             string json=new JavaScriptSerializer().Serialize(body);

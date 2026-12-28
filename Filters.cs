@@ -6,7 +6,7 @@ using System.Security.Principal;
 using System.Threading;
 
 [assembly: AssemblyTitle("AIOStreams Desktop Filters (unofficial)")]
-[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyVersion("0.3.1.0")]
 
 class Filters {
     static readonly string Programs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs");
@@ -105,6 +105,14 @@ class Filters {
         CleanupLegacy();
         Console.WriteLine("Verified automatic repair. Fully reopen Desktop to load the filters.");
     }
+    internal static bool Routed { get { return File.Exists(Local("Programs.lnk.dat")) || File.Exists(Local("DesktopDirectory.lnk.dat")); } }
+    internal static void RouteLinks() {
+        Catalog.Require(Installed && File.Exists(Exe),"Install filters first.");
+        Starter.DesktopLink(Starter.Load());
+        WindowsInstall.StarterLinks(Exe,"enable");
+        Catalog.Require(Routed,"No standard Desktop or Start menu shortcuts found.");
+    }
+    internal static void RestoreLinks() { WindowsInstall.StarterLinks(Exe,"restore"); }
     internal static void Remove() {
         if (!File.Exists(Marker)) { Console.WriteLine("No managed install found."); return; }
         File.Delete(Enabled);
@@ -115,6 +123,7 @@ class Filters {
         CleanupLegacy();
         File.Delete(Pending);
         File.Delete(Status);
+        RestoreLinks();
         WindowsInstall.Unregister(Exe);
         if (RunningInstalled) {
             // Windows keeps a running executable locked until the wizard exits.
@@ -134,10 +143,27 @@ class Filters {
     }
 
     static int Run(string command) {
+        if (command=="route-starter") {
+            Catalog.Require(Installed && RunningInstalled,"Run this from the installed helper.");
+            RouteLinks();
+            return 0;
+        }
+        if (command=="open-starter") {
+            try { Run("repair"); } catch (IOException) { /* Desktop can still open. */ }
+            try {
+                var profile=Starter.Load();
+                if (profile.ContainsKey("streamsId")) { Starter.Connect(profile); return 0; }
+            } catch (Exception) {
+                System.Windows.MessageBox.Show("Could not open Movies & TV. Check Saved profile in Desktop Filters.");
+            }
+            System.Diagnostics.Process.Start(Path.Combine(Desktop,"aiostreams-desktop.exe"));
+            return 0;
+        }
         if (command=="repair") {
             if (!File.Exists(Enabled)) return 0;
             try {
                 Report(Catalog.Apply(Web,"install",()=>File.Exists(Enabled)));
+                WindowsInstall.StarterLinks(Exe,"repair");
                 File.Delete(Pending);
                 return 0;
             } catch (Exception ex) { Report("Skipped | "+ex.Message); return 1; }

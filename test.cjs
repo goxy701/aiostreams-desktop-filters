@@ -9,7 +9,9 @@ const relative = fs.readFileSync(path.join(web,'index.html'),'utf8').match(/stat
 assert(relative,'Install the patch before running grid tests');
 const stock = fs.readFileSync(path.join(web,relative.replace(/\.filters-\w+\.js$/,'.js')),'utf8');
 const hash = text => require('node:crypto').createHash('sha256').update(text).digest('hex');
-assert(['71095d6633868e70a7e648ad48c49726e389f98658d707dcc2e79e3f22fc96a1',
+const nightly = hash(stock) === "f7b3402fda90bdda2495dd624deb76d3733b3c735b7e0b697ae07240055cb065";
+assert(nightly || ["4c15b0a5a7e06fcea2709b7c1c02e302787535bb819e6333b8904c297d894b83",
+  '71095d6633868e70a7e648ad48c49726e389f98658d707dcc2e79e3f22fc96a1',
   'f3700b602c1399396fba06530f52823dbadc33aa2ae50417a4ee8b7bf068384a'].includes(hash(stock)),
   'The mock grid tests require a reference Desktop build.');
 const code = fs.readFileSync(path.join(web,relative),'utf8');
@@ -36,7 +38,14 @@ const scope = {F,D:{jsx,jsxs:jsx},pM:()=>({}),u2:()=>query,yf:noop,fh:'picker',f
   e6:()=>({stock:false}),Cq:[],CT:()=>[],CP:()=>[{}],CV:[],CW:[{kind:'Movie',label:'Movies'}],
   CK:()=> 'Movie',e4:()=>false,u4:noop,uX:noop,eo:{get:noop,set:noop},a1:1,
   ff:'page',fg:'header',CD:'tabs',O:{R:{_:noop}},U:{x:noop}};
-vm.runInNewContext(part('const useAioFilters=', 'function CX(e)')+
+if (nightly) Object.assign(scope,{
+  pA:scope.pM,uX:scope.uK,u9:scope.u6,CH:scope.Cq,CL:scope.CT,CO:scope.CP,CY:scope.CV,
+  CG:scope.CW,CQ:scope.CK,u8:noop,u5:scope.u2,uZ:noop,yb:noop,z:scope.O,fv:'page',fb:'header',
+  CU:'tabs',CV:'grid',fg:'picker',fC:'button'
+});
+vm.runInNewContext(nightly ?
+  part('const useAioFilters=', 'function C0(e)')+part('function Tu(e){let{parentId','let Tc=[') :
+  part('const useAioFilters=', 'function CX(e)')+
   part('function Tr(e){let{parentId','let Tl=['),scope);
 vm.runInNewContext(part('function aioSelect(', 'function useAioFilters('),scope);
 const ids = (order,year='',min='') => Array.from(scope.aioSelect(items,year,min,order),x=>x.Id).join('');
@@ -47,7 +56,7 @@ assert.equal(ids('Z-A'),'132');
 assert.equal(ids('Top rated'),'213');
 assert.equal(ids('',2023,8),'2');
 assert.equal(ids('',2022,8),'');
-for (const render of [()=>scope.CG({viewId:'test'}).children.children[1],()=>scope.Tr({parentId:'test'})]) {
+for (const render of [()=>(nightly?scope.CZ:scope.CG)({viewId:'test'}).children.children[1],()=>(nightly?scope.Tu:scope.Tr)({parentId:'test'})]) {
   state.length=0;
   calls=0;
   const draw=()=>{cursor=0;return render().children};

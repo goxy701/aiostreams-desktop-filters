@@ -27,41 +27,9 @@
     },
     "catalogs": [
       {
-        "id": "tmdb.trending",
-        "type": "movie",
-        "name": "Trending Movies",
-        "enabled": true,
-        "showInHome": true,
-        "source": "tmdb"
-      },
-      {
-        "id": "tmdb.trending",
-        "type": "series",
-        "name": "Trending TV",
-        "enabled": true,
-        "showInHome": true,
-        "source": "tmdb"
-      },
-      {
-        "id": "tmdb.top_rated",
-        "type": "movie",
-        "name": "Top Rated Movies",
-        "enabled": true,
-        "showInHome": true,
-        "source": "tmdb"
-      },
-      {
-        "id": "tmdb.top_rated",
-        "type": "series",
-        "name": "Top Rated TV",
-        "enabled": true,
-        "showInHome": true,
-        "source": "tmdb"
-      },
-      {
         "id": "tmdb.discover.movie.streaming.netflix",
         "type": "movie",
-        "name": "Netflix Movies",
+        "name": "Netflix",
         "enabled": true,
         "showInHome": true,
         "source": "tmdb",
@@ -79,7 +47,7 @@
       {
         "id": "tmdb.discover.series.streaming.netflix",
         "type": "series",
-        "name": "Netflix TV",
+        "name": "Netflix",
         "enabled": true,
         "showInHome": true,
         "source": "tmdb",
@@ -95,711 +63,11 @@
         }
       },
       {
-        "id": "tmdb.discover.movie.streaming.prime-video",
-        "type": "movie",
-        "name": "Prime Video Movies",
-        "enabled": true,
-        "showInHome": true,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_watch_providers": "9|119",
-              "watch_region": "US",
-              "with_watch_monetization_types": "flatrate"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.streaming.prime-video",
-        "type": "series",
-        "name": "Prime Video TV",
-        "enabled": true,
-        "showInHome": true,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_watch_providers": "9|119",
-              "watch_region": "US",
-              "with_watch_monetization_types": "flatrate"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.streaming.disney-plus",
-        "type": "movie",
-        "name": "Disney Plus Movies",
-        "enabled": true,
-        "showInHome": true,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_watch_providers": "337",
-              "watch_region": "US",
-              "with_watch_monetization_types": "flatrate"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.streaming.disney-plus",
-        "type": "series",
-        "name": "Disney Plus TV",
-        "enabled": true,
-        "showInHome": true,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_watch_providers": "337",
-              "watch_region": "US",
-              "with_watch_monetization_types": "flatrate"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.year",
-        "type": "movie",
-        "name": "By Year",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb"
-      },
-      {
-        "id": "tmdb.year",
-        "type": "series",
-        "name": "By Year",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb"
-      },
-      {
-        "id": "tmdb.language",
-        "type": "movie",
-        "name": "By Language",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb"
-      },
-      {
-        "id": "tmdb.language",
-        "type": "series",
-        "name": "By Language",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb"
-      },
-      {
-        "id": "tmdb.discover.movie.genres.action",
-        "type": "movie",
-        "name": "Action",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "28"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.adventure",
-        "type": "movie",
-        "name": "Adventure",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "12"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.action-adventure",
-        "type": "series",
-        "name": "Action & Adventure",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10759"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.animation",
-        "type": "movie",
-        "name": "Animation",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "16"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.animation",
-        "type": "series",
-        "name": "Animation",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "16"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.comedy",
-        "type": "movie",
-        "name": "Comedy",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "35"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.comedy",
-        "type": "series",
-        "name": "Comedy",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "35"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.crime",
-        "type": "movie",
-        "name": "Crime",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "80"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.crime",
-        "type": "series",
-        "name": "Crime",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "80"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.documentary",
-        "type": "movie",
-        "name": "Documentary",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "99"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.documentary",
-        "type": "series",
-        "name": "Documentary",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "99"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.drama",
-        "type": "movie",
-        "name": "Drama",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "18"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.drama",
-        "type": "series",
-        "name": "Drama",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "18"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.family",
-        "type": "movie",
-        "name": "Family",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10751"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.family",
-        "type": "series",
-        "name": "Family",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10751"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.fantasy",
-        "type": "movie",
-        "name": "Fantasy",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "14"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.history",
-        "type": "movie",
-        "name": "History",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "36"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.horror",
-        "type": "movie",
-        "name": "Horror",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "27"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.kids",
-        "type": "series",
-        "name": "Kids",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10762"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.music",
-        "type": "movie",
-        "name": "Music",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10402"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.mystery",
-        "type": "movie",
-        "name": "Mystery",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "9648"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.mystery",
-        "type": "series",
-        "name": "Mystery",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "9648"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.news",
-        "type": "series",
-        "name": "News",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10763"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.reality",
-        "type": "series",
-        "name": "Reality",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10764"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.romance",
-        "type": "movie",
-        "name": "Romance",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10749"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.science-fiction",
-        "type": "movie",
-        "name": "Science Fiction",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "878"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.sci-fi-fantasy",
-        "type": "series",
-        "name": "Sci-Fi & Fantasy",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10765"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.soap",
-        "type": "series",
-        "name": "Soap",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10766"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.talk",
-        "type": "series",
-        "name": "Talk",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10767"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.tv-movie",
-        "type": "movie",
-        "name": "TV Movie",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10770"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.thriller",
-        "type": "movie",
-        "name": "Thriller",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "53"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.war",
-        "type": "movie",
-        "name": "War",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10752"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.war-politics",
-        "type": "series",
-        "name": "War & Politics",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "10768"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.genres.western",
-        "type": "movie",
-        "name": "Western",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "37"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.genres.western",
-        "type": "series",
-        "name": "Western",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_genres": "37"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.movie.streaming.apple-tv",
-        "type": "movie",
-        "name": "Apple TV+",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_watch_providers": "350",
-              "watch_region": "US",
-              "with_watch_monetization_types": "flatrate"
-            }
-          }
-        }
-      },
-      {
-        "id": "tmdb.discover.series.streaming.apple-tv",
-        "type": "series",
-        "name": "Apple TV+",
-        "enabled": true,
-        "showInHome": false,
-        "source": "tmdb",
-        "metadata": {
-          "discover": {
-            "params": {
-              "sort_by": "popularity.desc",
-              "with_watch_providers": "350",
-              "watch_region": "US",
-              "with_watch_monetization_types": "flatrate"
-            }
-          }
-        }
-      },
-      {
         "id": "tmdb.discover.movie.streaming.hbo-max",
         "type": "movie",
         "name": "HBO Max",
         "enabled": true,
-        "showInHome": false,
+        "showInHome": true,
         "source": "tmdb",
         "metadata": {
           "discover": {
@@ -817,13 +85,301 @@
         "type": "series",
         "name": "HBO Max",
         "enabled": true,
-        "showInHome": false,
+        "showInHome": true,
         "source": "tmdb",
         "metadata": {
           "discover": {
             "params": {
               "sort_by": "popularity.desc",
               "with_watch_providers": "1899",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.prime-video",
+        "type": "movie",
+        "name": "Prime Video",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "9|119",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.prime-video",
+        "type": "series",
+        "name": "Prime Video",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "9|119",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.disney-plus",
+        "type": "movie",
+        "name": "Disney+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "337",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.disney-plus",
+        "type": "series",
+        "name": "Disney+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "337",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.apple-tv",
+        "type": "movie",
+        "name": "Apple TV+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "350",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.apple-tv",
+        "type": "series",
+        "name": "Apple TV+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "350",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.hulu",
+        "type": "movie",
+        "name": "Hulu",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "15",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.hulu",
+        "type": "series",
+        "name": "Hulu",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "15",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.paramount",
+        "type": "movie",
+        "name": "Paramount+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "2303|2616",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.paramount",
+        "type": "series",
+        "name": "Paramount+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "2303|2616",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.peacock",
+        "type": "movie",
+        "name": "Peacock",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "386",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.peacock",
+        "type": "series",
+        "name": "Peacock",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "386",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.starz",
+        "type": "movie",
+        "name": "Starz",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "43",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.starz",
+        "type": "series",
+        "name": "Starz",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "43",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.mgm-plus",
+        "type": "movie",
+        "name": "MGM+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "34",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.mgm-plus",
+        "type": "series",
+        "name": "MGM+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "34",
               "watch_region": "US",
               "with_watch_monetization_types": "flatrate"
             }

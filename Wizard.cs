@@ -140,7 +140,7 @@ sealed class Wizard {
             "Close AIOStreams Desktop before installing. Your existing settings stay in place.",
             "Next",Review,manage?(Action)Manage:null,"Manage");
         var local=Choice("Filters only","Filter by year and rating. Sort by rating, release year or title.",!online);
-        var starter=Choice("Filters and Movies & TV","Add 53 catalogs, Torrentio and OpenSubtitles using a separate online profile.",online);
+        var starter=Choice("Filters and Movies & TV","Add movies and shows from 10 services, Torrentio and OpenSubtitles using a separate online profile.",online);
         local.Checked+=(s,e)=>online=false;
         starter.Checked+=(s,e)=>online=true;
         Note(missing?"Desktop requires a 31 MB download. If you already use a portable copy elsewhere, cancel to avoid a second installation.":
@@ -239,6 +239,14 @@ sealed class Wizard {
         if (profile.ContainsKey("streamsId")) {
             Account("AIOStreams",profile,"streams");
             Option("Open this profile",()=>Starter.Connect(profile));
+            if (Filters.Installed) {
+                bool restore=Filters.Routed;
+                Option(restore ? "Restore original shortcuts" : "Use this profile for Desktop and Start menu shortcuts",()=>
+                    Work("Updating shortcuts",-1,progress=>{
+                        if (restore) Filters.RestoreLinks();
+                        else Filters.RouteLinks();
+                    },()=>Credentials(backTo),()=>"Shortcut update failed"));
+            }
         } else Note("Choose Filters and Movies & TV to finish setting up the profile.");
         Account("AIOMetadata",profile,"metadata");
     }
