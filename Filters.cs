@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -7,7 +6,7 @@ using System.Security.Principal;
 using System.Threading;
 
 [assembly: AssemblyTitle("AIOStreams Desktop Filters (unofficial)")]
-[assembly: AssemblyVersion("0.2.1.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
 
 class Filters {
     static readonly string Programs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs");
@@ -22,7 +21,11 @@ class Filters {
     static readonly string Enabled = Local("enabled");
     static readonly string Status = Local("status.txt");
     static readonly string TaskName = "AIOStreams Desktop Filters - "+Environment.UserName;
-    [DllImport("kernel32.dll")] static extern bool AllocConsole();
+    internal static bool Installed { get { return File.Exists(Marker); } }
+    internal static bool RunningInstalled { get { return Self.Equals(Exe,StringComparison.OrdinalIgnoreCase); } }
+    internal static bool HasDesktop { get { return File.Exists(Path.Combine(Web,"index.html")); } }
+    internal static string InstallPath { get { return Home; } }
+    internal static string Version { get { return Assembly.GetExecutingAssembly().GetName().Version.ToString(3); } }
 
     static void Schedule(string mode) {
         dynamic service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service",true));
@@ -38,7 +41,7 @@ class Filters {
             Catalog.Require(legacy || (old.Path==Exe && old.Arguments=="repair"),"A different scheduled task uses this name.");
             if (mode=="remove") root.DeleteTask(TaskName,0);
             if (mode=="check") {
-                Catalog.Require(existing.Enabled && !legacy,"Install version 0.2 to enable automatic repair.");
+                Catalog.Require(existing.Enabled && !legacy,"Run setup to enable automatic repair.");
                 Console.WriteLine("Windows task | last result {0} | next {1}",(int)existing.LastTaskResult,(DateTime)existing.NextRunTime);
             }
         } else if (mode=="check") throw new InvalidOperationException("Automatic repair is off.");
@@ -77,29 +80,32 @@ class Filters {
         foreach (string file in new[]{"runtime.txt","setup.cjs","install.cjs","filters.js","patch.cjs","task.js","README.md","Filters.cmd"})
             File.Delete(Local(file));
     }
-    static void Install() {
+    internal static void Install(Action<string> progress) {
+        progress("Checking Desktop and applying catalog filters");
         Catalog.Require(!Directory.Exists(Home) || File.Exists(Marker) || Directory.GetFileSystemEntries(Home).Length==0,
                         "The helper folder already contains unmanaged files.");
         string message = Catalog.Apply(Web,"install",()=>true);
         Console.WriteLine(message);
         Directory.CreateDirectory(Home);
         File.WriteAllText(Marker,"AIOStreams Desktop Filters");
-        File.Delete(Enabled);
+        progress("Installing automatic repair");
         try {
-            if (!Self.Equals(Exe,StringComparison.OrdinalIgnoreCase))
+            if (!RunningInstalled)
                 Catalog.Write(Exe,File.ReadAllBytes(Self),()=>{});
             File.WriteAllText(Pending,"Waiting for Windows");
             File.WriteAllText(Enabled,"Automatic repair enabled");
+            progress("Verifying the Windows task");
             Schedule("install");
-        } catch {
+        } catch (Exception e) {
             File.Delete(Enabled);
-            Console.WriteLine("Local patch installed. Automatic repair is off. Try Install again or Remove.");
-            throw;
+            throw new InvalidOperationException("Filters installed, but automatic repair is off. "+e.Message,e);
         }
+        progress("Adding the Start menu shortcut");
+        WindowsInstall.Register(Exe);
         CleanupLegacy();
         Console.WriteLine("Verified automatic repair. Fully reopen Desktop to load the filters.");
     }
-    static void Remove() {
+    internal static void Remove() {
         if (!File.Exists(Marker)) { Console.WriteLine("No managed install found."); return; }
         File.Delete(Enabled);
         Schedule("remove");
@@ -109,12 +115,24 @@ class Filters {
         CleanupLegacy();
         File.Delete(Pending);
         File.Delete(Status);
-        if (!Self.Equals(Exe,StringComparison.OrdinalIgnoreCase)) {
-            File.Delete(Exe);
-            File.Delete(Marker);
-        }
+        WindowsInstall.Unregister(Exe);
+        if (RunningInstalled) {
+            // Windows keeps a running executable locked until the wizard exits.
+            Environment.CurrentDirectory=Path.GetTempPath();
+            File.Move(Exe,Path.Combine(Path.GetTempPath(),"DesktopFilters-"+Guid.NewGuid()+".tmp"));
+        } else File.Delete(Exe);
+        File.Delete(Marker);
+        try {
+            if (Directory.GetFileSystemEntries(Home).Length==0) Directory.Delete(Home);
+        } catch (IOException) { /* A shell can still have the empty folder open. */ }
         Console.WriteLine("Filters and automatic repair removed. Reopen Desktop. Any online profiles are unchanged.");
     }
+    internal static string Check() {
+        Schedule("check");
+        Catalog.Require(File.Exists(Enabled),"Automatic repair is off.");
+        return Catalog.Apply(Web,"check",()=>true);
+    }
+
     static int Run(string command) {
         if (command=="repair") {
             if (!File.Exists(Enabled)) return 0;
@@ -127,53 +145,30 @@ class Filters {
         if (command=="remove") { Remove(); return 0; }
         if (command=="status") {
             if (File.Exists(Status)) Console.WriteLine(File.ReadAllText(Status));
-            Schedule("check");
-            Catalog.Require(File.Exists(Enabled),"Automatic repair is off.");
-            Console.WriteLine(Catalog.Apply(Web,"check",()=>true));
+            Console.WriteLine(Check());
             return 0;
         }
         Catalog.Require(command=="install","Expected install, status or remove.");
-        Install();
+        Install(Console.WriteLine);
         return 0;
     }
+    [STAThread]
     static int Main(string[] args) {
-        bool menu = args.Length==0;
+        bool gui=args.Length==0 || args[0]=="uninstall";
         try {
-            if (!menu) return Run(args[0]);
-            AllocConsole();
-            Console.SetOut(new StreamWriter(Console.OpenStandardOutput()){AutoFlush=true});
-            Console.SetIn(new StreamReader(Console.OpenStandardInput()));
-            Console.WriteLine("AIOStreams Desktop Filters   0.2.1   |   Unofficial Windows preview\n");
-            if (!File.Exists(Path.Combine(Web,"index.html"))) {
-                if (File.Exists(Marker) || Starter.Exists) {
-                    Console.WriteLine("R  Remove previous repair task | P  Manage saved profile | Enter  Continue");
-                    string option=Console.ReadLine().Trim().ToUpperInvariant();
-                    if (option=="R") return Run("remove");
-                    if (option=="P") { Starter.Manage(); return 0; }
+            if (!gui) return Run(args[0]);
+            using (var mutex=new Mutex(false,@"Local\AIOStreamsDesktopFiltersSetup")) {
+                if (!mutex.WaitOne(0)) {
+                    System.Windows.MessageBox.Show("Setup is already open.","AIOStreams Desktop Filters");
+                    return 1;
                 }
-                if (!DesktopDownload.Offer(Path.GetDirectoryName(Desktop))) return 0;
+                try { return Wizard.Show(args.Length>0); }
+                finally { mutex.ReleaseMutex(); }
             }
-            Console.WriteLine("Enter   Install or update filters only (offline, keeps your existing profile)");
-            Console.WriteLine("B       Beginner setup: filters + a separate Movies & TV profile online");
-            Console.WriteLine("S       Check status\nR       Remove filters and scheduled task\nQ       Quit");
-            if (Starter.Exists) Console.WriteLine("P       Manage the starter profile on this PC");
-            Console.WriteLine("\nInstallation adds a per-user task to check local files once a minute.");
-            Console.Write("Choose an option, then press Enter: ");
-            string answer = Console.ReadLine().Trim().ToUpperInvariant();
-            switch (answer) {
-                case "": case "I": Install(); break;
-                case "B": Install(); Starter.Start(); break;
-                case "P": Starter.Manage(); break;
-                case "S": return Run("status");
-                case "R": Remove(); break;
-                default: return 0;
-            }
-            return 0;
         } catch (Exception ex) {
-            if (menu || args[0]!="repair") Console.WriteLine("Setup could not finish: "+ex.Message);
+            if (gui) System.Windows.MessageBox.Show(ex.Message,"AIOStreams Desktop Filters");
+            else if (args[0]!="repair") Console.WriteLine("Setup could not finish: "+ex.Message);
             return 1;
-        } finally {
-            if (menu) { Console.WriteLine("\nPress Enter to close."); Console.ReadLine(); }
         }
     }
 }

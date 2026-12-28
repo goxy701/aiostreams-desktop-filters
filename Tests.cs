@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Windows;
+using System.Windows.Controls;
 using Json = System.Collections.Generic.Dictionary<string,object>;
 
 class Tests {
@@ -13,7 +15,45 @@ class Tests {
         try { f(); } catch(InvalidOperationException) { return; }
         throw new Exception("Expected refusal");
     }
+    // Measure the XAML tree in memory. No window, account access or installation.
+    static void Layout() {
+        foreach(bool online in new[]{false,true})
+        foreach(string name in new[]{"Choose","Review","Complete","Manage","Remove"}) {
+            var w=new Wizard(null,online);
+            var root=w.Root;
+            Action page;
+            switch(name) {
+                case "Choose": page=w.Choose;break;
+                case "Review": page=w.Review;break;
+                case "Complete": page=w.Complete;break;
+                case "Manage": page=w.Manage;break;
+                default: page=w.ConfirmRemove;break;
+            }
+            if (online && name=="Review" && Starter.Exists) continue;
+            page();
+            var size=new Size(746,535);
+            root.Measure(size);
+            root.Arrange(new Rect(size));
+            root.UpdateLayout();
+            var heading=(TextBlock)root.FindName("Heading");
+            var next=(Button)root.FindName("Next");
+            var main=(StackPanel)root.FindName("Body");
+            var scroll=(ScrollViewer)root.FindName("Scroll");
+            Console.WriteLine("{0}: height {1:F0}, overflow {2:F0}, primary {3}",heading.Text,main.ActualHeight,scroll.ScrollableHeight,next.Content);
+            Check(heading.ActualHeight>0 && next.ActualWidth>=100);
+            if(name=="Review") Check(next.IsEnabled!=online);
+            if(name=="Remove") Check(!next.IsDefault);
+            Check(scroll.ScrollableWidth==0 && scroll.ScrollableHeight<1);
+            size=new Size(640,420);
+            root.Measure(size);
+            root.Arrange(new Rect(size));
+            root.UpdateLayout();
+            Check(scroll.ScrollableWidth==0 && next.ActualHeight>=38);
+        }
+    }
+    [STAThread]
     static void Main(string[] args) {
+        Layout();
         var web=Path.Combine(Path.GetTempPath(),"filters-"+Guid.NewGuid());
         var js=Path.Combine(web,"static","js");
         Directory.CreateDirectory(js);

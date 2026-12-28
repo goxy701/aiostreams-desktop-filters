@@ -21,7 +21,7 @@ static class Starter {
         using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
         return Convert.ToBase64String(bytes).Replace('/','_').Replace('+','-');
     }
-    static Json Load() {
+    internal static Json Load() {
         if (!Exists) return new Json();
         byte[] raw = ProtectedData.Unprotect(File.ReadAllBytes(Store),null,DataProtectionScope.CurrentUser);
         return Serializer.Deserialize<Json>(Encoding.UTF8.GetString(raw));
@@ -36,7 +36,7 @@ static class Starter {
         var req = (HttpWebRequest)WebRequest.Create(url);
         req.AllowAutoRedirect = false;
         req.Timeout = req.ReadWriteTimeout = 30000;
-        req.UserAgent = "AIOStreamsDesktopFilters/0.2";
+        req.UserAgent = "AIOStreamsDesktopFilters/0.3";
         req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
         try {
             if (payload!=null) {
@@ -84,7 +84,7 @@ static class Starter {
         }
         string manifest = Metadata+"/stremio/"+Id(profile["metadataId"])+"/manifest.json";
         var meta=send(manifest,null);
-        Catalog.Require(((ICollection)meta["catalogs"]).Count>=53,"Metadata catalogs are not ready. Retry B later.");
+        Catalog.Require(((ICollection)meta["catalogs"]).Count>=53,"Metadata catalogs are not ready. Try again later.");
         foreach (Json p in (IEnumerable)config["presets"])
             if ((string)p["instanceId"]=="discovery-metadata") ((Json)p["options"])["manifestUrl"]=manifest;
         string secret=Password();
@@ -98,56 +98,20 @@ static class Starter {
         string server = Streams+"/jellyfin/"+Id(profile["streamsId"])+"/"+Uri.EscapeDataString((string)profile["token"]);
         return "aiostreams://server?url="+Uri.EscapeDataString(server);
     }
-    static void Connect(Json profile) {
+    internal static void Connect(Json profile) {
         string link = DesktopLink(profile);
         string app = Path.Combine(Filters.Desktop,"aiostreams-desktop.exe");
         Process.Start(new ProcessStartInfo(app,"\""+link+"\""){UseShellExecute=false});
     }
-    public static void Start() {
+    internal static Json Setup(Action<string> progress) {
         var profile=Load();
-        if (!profile.ContainsKey("streamsId")) {
-            Console.WriteLine("\nOptional Movies & TV setup. No existing profile will be edited.");
-            Console.WriteLine("Creates separate settings on "+Metadata+" and "+Streams+".");
-            Console.WriteLine("The hosts receive your IP and their own generated login and configuration.");
-            Console.WriteLine("Includes Torrentio P2P, AIOMetadata and OpenSubtitles. P2P shares your IP and uploads to peers during playback.");
-            Console.WriteLine("Logins are saved encrypted for this Windows user. Keep a backup using P.");
-            Console.WriteLine("Type CREATE to continue online, or press Enter to keep only the local filters.");
-            if (Console.ReadLine().Trim()!="CREATE") return;
-            try {
-                Console.WriteLine("Checking providers and setting up catalogs...");
-                Preflight(Request);
-                Create(profile,Request,Save);
-            } catch (InvalidOperationException) { throw; }
-            catch { throw new InvalidOperationException("Could not finish online setup. Check P for saved progress. The local filters are installed."); }
-        }
-        Console.WriteLine("Profile ready. Select your profile in Desktop and enter the AIOStreams password.");
-        Console.WriteLine("For P2P listings only if you agree to sharing your IP and uploading to peers:");
-        Console.WriteLine("Settings > Player > Streaming on this device > Play torrent versions.");
-        Console.WriteLine("Press V then Enter to show your private Desktop login here, or Enter to skip. You can also use P later.");
-        if (Console.ReadLine().Trim().ToUpperInvariant()=="V") {
-            Console.WriteLine("Private - do not share. Username: "+profile["streamsId"]);
-            Console.WriteLine("Password: "+profile["streamsPassword"]);
-        }
-        Console.WriteLine("Press O then Enter to open this profile in Desktop, or Enter to finish.");
-        if (Console.ReadLine().Trim().ToUpperInvariant()=="O") Connect(profile);
+        if (profile.ContainsKey("streamsId")) return profile;
+        progress("Checking online services");
+        Preflight(Request);
+        progress("Preparing the Movies & TV profile");
+        Create(profile,Request,Save);
+        return profile;
     }
-    public static void Manage() {
-        Catalog.Require(Exists,"No saved starter profile.");
-        var p=Load();
-        Console.WriteLine("V  View private sign-in details on this screen\nO  Open Desktop\nF  Forget local credentials\nEnter to cancel");
-        switch (Console.ReadLine().Trim().ToUpperInvariant()) {
-            case "V":
-                Console.WriteLine("Private. Do not share or screenshot.");
-                Console.WriteLine(Metadata+" | "+p["metadataId"]+" | "+p["metadataPassword"]);
-                if (p.ContainsKey("streamsId")) Console.WriteLine(Streams+" | "+p["streamsId"]+" | "+p["streamsPassword"]);
-                break;
-            case "O":
-                if (p.ContainsKey("streamsId")) Connect(p); else Console.WriteLine("Select B to finish setup.");
-                break;
-            case "F":
-                Console.WriteLine("Back up your logins first. This does not delete the hosted profiles. Type FORGET to erase this local backup.");
-                if (Console.ReadLine()=="FORGET") File.Delete(Store);
-                break;
-        }
-    }
+
+    internal static void Forget() { File.Delete(Store); }
 }

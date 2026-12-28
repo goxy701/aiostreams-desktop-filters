@@ -26,28 +26,22 @@ static class DesktopDownload {
         }
     }
 
-    public static bool Offer(string destination) {
-        Console.WriteLine("Desktop was not found in the default per-user location.");
-        Console.WriteLine("D   Open the official download page (also for Arm PCs)");
-        bool supported=Environment.Is64BitOperatingSystem && !Directory.Exists(destination)
+    internal static bool Supported(string destination) {
+        return Environment.Is64BitOperatingSystem && !Directory.Exists(destination)
             && Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE")=="AMD64";
-        if (supported) {
-            Console.WriteLine("A   Download the official Windows x64 portable app v0.33.0 from GitHub (31 MB)");
-            Console.WriteLine("    Install in "+destination+" and add a Start menu shortcut.");
-            Console.WriteLine("    If you already use Desktop in a different folder, quit to avoid a second copy.");
-        }
-        Console.Write("Choose A or D, or press Enter to quit: ");
-        string answer=Console.ReadLine().Trim().ToUpperInvariant();
-        if (answer=="D") Process.Start("https://aiostreams.org/download/");
-        if (answer!="A" || !supported) return false;
+    }
+
+    internal static void Download(string destination, Action<string> progress) {
+        Catalog.Require(Supported(destination),"Install Desktop in its default folder first.");
         string archive=Path.GetTempFileName();
         try {
-            Console.WriteLine("Downloading and verifying AIOStreams Desktop...");
+            progress("Downloading AIOStreams Desktop 0.33.0 from GitHub");
             ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
             using (var client=new WebClient()) {
-                client.Headers[HttpRequestHeader.UserAgent]="AIOStreamsDesktopFilters/0.2";
+                client.Headers[HttpRequestHeader.UserAgent]="AIOStreamsDesktopFilters/0.3";
                 client.DownloadFile(Url,archive);
             }
+            progress("Checking the download and installing Desktop");
             Extract(archive,destination);
         } finally { File.Delete(archive); }
         string launcher=Path.Combine(destination,"AIOStreams.exe");
@@ -61,7 +55,5 @@ static class DesktopDownload {
                 shortcut.Save();
             }
         } catch { Console.WriteLine("Shortcut unavailable. Launch "+launcher); }
-        Console.WriteLine("Desktop installed. Removing filters later keeps Desktop and its data.");
-        return true;
     }
 }
