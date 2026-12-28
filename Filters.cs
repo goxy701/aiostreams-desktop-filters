@@ -7,7 +7,7 @@ using System.Security.Principal;
 using System.Threading;
 
 [assembly: AssemblyTitle("AIOStreams Desktop Filters (unofficial)")]
-[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.2.1.0")]
 
 class Filters {
     static readonly string Programs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs");
@@ -143,7 +143,7 @@ class Filters {
             AllocConsole();
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput()){AutoFlush=true});
             Console.SetIn(new StreamReader(Console.OpenStandardInput()));
-            Console.WriteLine("AIOStreams Desktop Filters   0.2.0   |   Unofficial Windows preview\n");
+            Console.WriteLine("AIOStreams Desktop Filters   0.2.1   |   Unofficial Windows preview\n");
             if (!File.Exists(Path.Combine(Web,"index.html"))) {
                 if (File.Exists(Marker) || Starter.Exists) {
                     Console.WriteLine("R  Remove previous repair task | P  Manage saved profile | Enter  Continue");

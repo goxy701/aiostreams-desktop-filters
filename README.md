@@ -1,4 +1,4 @@
-# AIOStreams Desktop Filters 0.2.0
+# AIOStreams Desktop Filters 0.2.1
 
 Unofficial Windows community preview. One executable, no Node.js installation or JavaScript launcher. Windows 10/11 with .NET Framework 4.8 and Task Scheduler. Run as your normal Windows user. This preview is unsigned. Review the source or build it yourself if you prefer.
 
@@ -7,7 +7,10 @@ Unofficial Windows community preview. One executable, no Node.js installation or
 1. Run **DesktopFilters.exe**. If Desktop is already running, close it before setup.
 2. If Desktop is missing, **A** downloads the official Windows x64 portable build 0.33.0 from the project’s GitHub release. The installer checks its SHA-256 before extraction, refuses an existing folder and adds a Start menu shortcut. **D** opens [official downloads](https://aiostreams.org/download/). The patch targets `%LOCALAPPDATA%\Programs\AIOStreams Desktop\current\web`. Stop if you already use a different installation elsewhere.
 3. **Already have a profile?** Press **Enter** to install just the filters. This step works offline. Open Desktop normally.
-4. **Starting fresh?** Select **B**, read the online setup details and type **CREATE** if you agree. Select **O** to open the new profile in Desktop. If prompted to log in, reopen the installer and use **P → V** to see your personal sign-in details. Save both sets of login details in a password manager.
+4. **Starting fresh?** Select **B**, read the online setup details and type **CREATE** if you agree. Press **V** in private to see your AIOStreams login. Select **O** to open Desktop, select the profile and enter its password. Reopen the installer and use **P → V** to retrieve both sets of login details. Save them in a password manager.
+5. **Torrent versions are off by default.** If you accept the IP exposure and uploads involved, go to **Settings → Player → Streaming on this device → Play torrent versions** in Desktop. The installer leaves that choice to you. The starter uses a P2P-only source, so leaving this off can leave you with no playable versions.
+
+Version 0.2.1 uses TMDB for series search. On the test host the previous TVDB search returned empty lists. Existing profiles are never edited. For a profile created with 0.2.0, change the series search provider to TMDB in that profile's AIOMetadata search settings and save. Previous searches may stay cached temporarily.
 
 ## What the optional Movies & TV setup includes
 
@@ -39,4 +42,4 @@ Run `build.cmd` from the extracted source. It uses the Windows .NET Framework C#
 
 Run `build.cmd test` and `Tests.exe` on a reference system to test temporary copies, simulated hosted setup and recovery. Append `preflight` for public read-only host checks and a second argument pointing to the official 0.33.0 Windows x64 ZIP for extraction tests. Optional developer tests with `node test.cjs` check JavaScript syntax and mock both grids. Node is never used by the installer or scheduled repair.
 
-Reference builds tested at file level: 0.32.2-nightly.202612252150 and 0.33.0 x64. Hosted creation uses simulated responses in tests. Live account creation, the Desktop sign-in handoff and visual interaction still need feedback from volunteers.
+Reference builds tested at file level: 0.32.2-nightly.202612252150 and 0.33.0 x64. The 0.2.1 release also passed a separate live test with fresh hosted profiles, encrypted login recovery, Desktop API login, movie and TV searches, seasons, episodes, pagination, filters, version ordering and subtitle listings. The actual Desktop window, interactive sign-in handoff and media playback have not been tested.

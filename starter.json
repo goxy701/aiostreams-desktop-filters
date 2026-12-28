@@ -13,7 +13,7 @@
       "enabled": true,
       "providers": {
         "movie": "tmdb.search",
-        "series": "tvdb.search",
+        "series": "tmdb.search",
         "anime_movie": "mal.search.movie",
         "anime_series": "mal.search.series"
       },

@@ -67,7 +67,7 @@ class Tests {
             ++writes;
             string json=new JavaScriptSerializer().Serialize(body);
             if(url.EndsWith("/api/config/save")) {
-                Check(json.Contains("hbo-max") && !json.Contains("manifestUrl"));
+                Check(json.Contains("hbo-max") && !json.Contains("manifestUrl") && json.Contains("\"series\":\"tmdb.search\""));
                 return new Json{{"userUUID",id}};
             }
             Check(url.EndsWith("/api/v1/user") && !json.Contains("__NEW_") && json.Contains(id) &&
@@ -81,6 +81,7 @@ class Tests {
         Starter.Create(p,mock,save);
         Starter.Create(p,mock,save);
         Check(writes==3 && saves==2 && (string)p["metadataPassword"]!=(string)p["streamsPassword"]);
+        Check(Uri.UnescapeDataString(Starter.DesktopLink(p)).EndsWith("/jellyfin/"+p["streamsId"]+"/test"));
         byte[] test=Encoding.UTF8.GetBytes("test");
         var enc=ProtectedData.Protect(test,null,DataProtectionScope.CurrentUser);
         Check(ProtectedData.Unprotect(enc,null,DataProtectionScope.CurrentUser).SequenceEqual(test));

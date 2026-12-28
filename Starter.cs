@@ -94,9 +94,12 @@ static class Starter {
         profile["token"]=(string)data["encryptedPassword"];
         save(profile);
     }
-    static void Connect(Json profile) {
+    internal static string DesktopLink(Json profile) {
         string server = Streams+"/jellyfin/"+Id(profile["streamsId"])+"/"+Uri.EscapeDataString((string)profile["token"]);
-        string link = "aiostreams://server?url="+Uri.EscapeDataString(server);
+        return "aiostreams://server?url="+Uri.EscapeDataString(server);
+    }
+    static void Connect(Json profile) {
+        string link = DesktopLink(profile);
         string app = Path.Combine(Filters.Desktop,"aiostreams-desktop.exe");
         Process.Start(new ProcessStartInfo(app,"\""+link+"\""){UseShellExecute=false});
     }
@@ -106,7 +109,7 @@ static class Starter {
             Console.WriteLine("\nOptional Movies & TV setup. No existing profile will be edited.");
             Console.WriteLine("Creates separate settings on "+Metadata+" and "+Streams+".");
             Console.WriteLine("The hosts receive your IP and their own generated login and configuration.");
-            Console.WriteLine("Includes Torrentio P2P (peers can see your IP during playback), AIOMetadata and OpenSubtitles.");
+            Console.WriteLine("Includes Torrentio P2P, AIOMetadata and OpenSubtitles. P2P shares your IP and uploads to peers during playback.");
             Console.WriteLine("Logins are saved encrypted for this Windows user. Keep a backup using P.");
             Console.WriteLine("Type CREATE to continue online, or press Enter to keep only the local filters.");
             if (Console.ReadLine().Trim()!="CREATE") return;
@@ -117,7 +120,14 @@ static class Starter {
             } catch (InvalidOperationException) { throw; }
             catch { throw new InvalidOperationException("Could not finish online setup. Check P for saved progress. The local filters are installed."); }
         }
-        Console.WriteLine("Profile ready. Use P on this PC to reconnect or see login details.");
+        Console.WriteLine("Profile ready. Select your profile in Desktop and enter the AIOStreams password.");
+        Console.WriteLine("For P2P listings only if you agree to sharing your IP and uploading to peers:");
+        Console.WriteLine("Settings > Player > Streaming on this device > Play torrent versions.");
+        Console.WriteLine("Press V then Enter to show your private Desktop login here, or Enter to skip. You can also use P later.");
+        if (Console.ReadLine().Trim().ToUpperInvariant()=="V") {
+            Console.WriteLine("Private - do not share. Username: "+profile["streamsId"]);
+            Console.WriteLine("Password: "+profile["streamsPassword"]);
+        }
         Console.WriteLine("Press O then Enter to open this profile in Desktop, or Enter to finish.");
         if (Console.ReadLine().Trim().ToUpperInvariant()=="O") Connect(profile);
     }
