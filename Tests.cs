@@ -89,6 +89,11 @@ class Tests {
     static void Main(string[] args) {
         Layout();
         TestSwap();
+        string facets=CatalogFeed.Query("/aiocatalog/tvshows/all/0/7/POPULAR/20/60?genre=act&exclude=hrr&country=GB&age=TV-14&runtime=30-59&votes=1000&access=subscription&decade=2020");
+        foreach(string field in new[]{"genres:","excludeGenres:","productionCountries:","ageCertifications:","runtime:{min:30,max:59}","imdbVotes:{min:1000}","monetizationTypes:[FLATRATE]","releaseYear:{min:2020,max:2029}"})
+            Check(facets.Contains(field));
+        foreach(string invalid in new[]{"genre=xyz","country=USA","age=TV-MA","runtime=abc","country=GB&country=US","decade=2020"})
+            Check(CatalogFeed.Query("/aiocatalog/movies/all/2024/0/POPULAR/0/20?"+invalid)==null);
         string combined=CatalogFeed.Query("/aiocatalog/movies/all/2024/7/IMDB_SCORE/20/60");
         Check(combined.Contains("MOVIE") && combined.Contains("min:2024,max:2024") &&
               combined.Contains("imdbScore:{min:7}") && combined.Contains("IMDB_SCORE") &&

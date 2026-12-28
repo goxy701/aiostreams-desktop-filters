@@ -23,21 +23,64 @@ static class CatalogFeed {
     }
 
     internal static string Query(string path) {
-        var m=Regex.Match(path,@"^/aiocatalog/(movies|tvshows)/(all|[0-9-]{1,12})/(0|18[0-9]{2}|19[0-9]{2}|20[0-9]{2})/([0-9])/(POPULAR|IMDB_SCORE|RELEASE_YEAR|ALPHABETICAL)/([0-9]{1,4})/([0-9]{1,3})$");
+        var parts=path.Split('?');
+        if (parts.Length>2) return null;
+        var m=Regex.Match(parts[0],@"^/aiocatalog/(movies|tvshows)/(all|[0-9-]{1,12})/(0|18[0-9]{2}|19[0-9]{2}|20[0-9]{2})/([0-9])/(POPULAR|IMDB_SCORE|RELEASE_YEAR|ALPHABETICAL)/([0-9]{1,4})/([0-9]{1,3})$");
         string[] packages;
         if (!m.Success || !Packages.TryGetValue(m.Groups[2].Value,out packages)) return null;
         int offset=int.Parse(m.Groups[6].Value), count=int.Parse(m.Groups[7].Value);
         if (count<1 || count>100 || offset+count>1999) return null;
         string type=m.Groups[1].Value=="movies"?"MOVIE":"SHOW";
         string year=m.Groups[3].Value, rating=m.Groups[4].Value;
+        string access="FLATRATE,ADS,FREE", extra="";
+        var used=new HashSet<string>();
+        if(parts.Length==2) foreach(string pair in parts[1].Split('&')) {
+            string[] kv=pair.Split('=');
+            if(kv.Length!=2 || !used.Add(kv[0])) return null;
+            string value=kv[1];
+            switch(kv[0]) {
+                case "genre":
+                case "exclude":
+                    if(!Regex.IsMatch(value,@"^(act|ani|cmy|crm|doc|drm|fml|fnt|hst|hrr|msc|trl|rly|rma|scf|spt|war|wsn|eur)$")) return null;
+                    extra+=(kv[0]=="genre"?",genres:":",excludeGenres:")+"[\""+value+"\"]";
+                    break;
+                case "country":
+                    if(!Regex.IsMatch(value,@"^[A-Z]{2}$")) return null;
+                    extra+=",productionCountries:[\""+value+"\"]";
+                    break;
+                case "age":
+                    if(!Regex.IsMatch(value,type=="MOVIE"?"^(G|PG|PG-13|R|NC-17)$":"^TV-(Y|Y7|G|PG|14|MA)$")) return null;
+                    extra+=",ageCertifications:[\""+value+"\"]";
+                    break;
+                case "runtime":
+                    if(!Regex.IsMatch(value,@"^[0-9]{1,3}-[0-9]{1,3}$")) return null;
+                    var range=value.Split('-');
+                    extra+=",runtime:{min:"+int.Parse(range[0])+",max:"+int.Parse(range[1])+"}";
+                    break;
+                case "votes":
+                    if(!Regex.IsMatch(value,@"^[1-9][0-9]{1,5}$")) return null;
+                    extra+=",imdbVotes:{min:"+value+"}";
+                    break;
+                case "decade":
+                    if(year!="0" || !Regex.IsMatch(value,@"^(18|19|20)[0-9]0$")) return null;
+                    extra+=",releaseYear:{min:"+value+",max:"+(int.Parse(value)+9)+"}";
+                    break;
+                case "access":
+                    if(value=="free") access="ADS,FREE";
+                    else if(value=="subscription") access="FLATRATE";
+                    else return null;
+                    break;
+                default:return null;
+            }
+        }
         string cursor=Convert.ToBase64String(Encoding.ASCII.GetBytes(offset.ToString()));
         return "{popularTitles(country:US,first:"+count+(offset==0?"":",after:\""+cursor+"\"")+
             ",sortBy:"+m.Groups[5].Value+",filter:{packages:[\""+String.Join("\",\"",packages)+"\"],"+
-            "objectTypes:["+type+"],monetizationTypes:[FLATRATE,ADS,FREE]"+
+            "objectTypes:["+type+"],monetizationTypes:["+access+"]"+extra+
             (year=="0"?"":",releaseYear:{min:"+year+",max:"+year+"}")+
             (rating=="0"?"":",imdbScore:{min:"+rating+"}")+
             "}){totalCount pageInfo{hasNextPage} edges{node{id content(country:US,language:\"en\")"+
-            "{title originalReleaseYear posterUrl scoring{imdbScore} externalIds{tmdbId imdbId}}}}}}";
+            "{title originalReleaseYear posterUrl genres{shortName} runtime productionCountries ageCertification scoring{imdbScore imdbVotes} externalIds{tmdbId imdbId}}}}}}";
     }
 
     static void Reply(HttpListenerContext ctx) {

@@ -12,7 +12,7 @@ Close Desktop and run the wizard. Choose **Filters only** to keep your setup. A 
 
 In Discover, pick **All Movies** or **All TV Shows** to browse 25 US services together. Use **All services** to return from a provider. Matching IMDb or TMDB IDs appear once.
 
-Year and IMDb rating apply before paging on local rows. JustWatch returns up to 1,999 results per search. Narrow broad searches by year or rating. Oldest and Z-A sort loaded titles only.
+Choose a genre, service, year or decade and minimum IMDb score. **More filters** lets you exclude a genre or choose a production country, US age rating, runtime, minimum vote count and subscription or free access. These filters apply before paging on local rows. JustWatch returns up to 1,999 results per search. Narrow broad searches by year or rating. Oldest and Z-A sort loaded titles only.
 
 The Windows helper listens on this PC at `127.0.0.1:47691`. It sends public catalog queries to JustWatch without account details. Posters load from JustWatch. Your original profile stays unchanged.
 

@@ -52,20 +52,54 @@ function localTitle(row, movie) {
     ImageTags:poster ? {Primary:'local-jw:'+poster[1]} : {}};
 }
 
+const aioGenres = {
+  act:'Action & Adventure',ani:'Animation',cmy:'Comedy',crm:'Crime',doc:'Documentary',drm:'Drama',
+  fnt:'Fantasy',hst:'History',hrr:'Horror',fml:'Kids & Family',eur:'Made in Europe',msc:'Music & Musical',
+  trl:'Mystery & Thriller',rly:'Reality TV',rma:'Romance',scf:'Science Fiction',spt:'Sport',war:'War & Military',wsn:'Western'
+};
+const aioCountries = (() => {
+  const regions=new Intl.DisplayNames(['en'],{type:'region'});
+  const codes='US GB CA AU JP KR IN FR DE ES IT BR MX CN HK TW TH TR DK NO SE FI NL IE NZ ZA AR AT BD BE BG CH CL CO CZ EG GR HR HU ID IL IR IS MY NG PH PK PL PT RO RS RU SG UA VN AE AF AL AM AZ BA BO BT BY CD CI CM CR CU CY DO DZ EC EE ET GE GH KE KH KZ LB LK LT LU LV MA MK MN MT NP PE PR PS SA SK SI SN TN UY VE'.split(' ');
+  return Object.fromEntries(codes.map(c=>[c,regions.of(c)]).sort((a,b)=>a[1].localeCompare(b[1])));
+})();
+
 async function localCatalog(path, query, signal) {
   if (path==='/Genres') return {Items:[],TotalRecordCount:0};
   const {view,provider}=localViews.get(query.ParentId);
   const movie=view.CollectionType==='movies';
-  const [year,minimum,order]=Array.isArray(query.Genres)?query.Genres:[];
+  const [year,minimum,order,facets={}]=Array.isArray(query.Genres)?query.Genres:[];
   const sort=({'Top rated':'IMDB_SCORE',Newest:'RELEASE_YEAR','A-Z':'ALPHABETICAL'})[order] || 'POPULAR';
   const offset=query.StartIndex || 0;
   // The provider returns an empty page when offset + limit reaches 2,000.
   const count=Math.min(query.Limit || 60,100,1999-offset);
-  const url='http://127.0.0.1:47691/aiocatalog/'+[view.CollectionType,provider,year||0,minimum||0,sort,offset,count].join('/');
+  const service=provider==='all' && facets.service || provider;
+  const params=[];
+  for (const key of ['genre','exclude','country','age','runtime','votes','access']) {
+    if (!facets[key]) continue;
+    if (key==='age' && movie===facets.age.startsWith('TV-')) continue;
+    params.push(key+'='+encodeURIComponent(facets[key]));
+  }
+  const decade=String(year).endsWith('s');
+  if (decade) params.push('decade='+year.slice(0,-1));
+  const url='http://127.0.0.1:47691/aiocatalog/'+[view.CollectionType,service,decade?0:year||0,minimum||0,sort,offset,count].join('/')+
+    (params.length?'?'+params.join('&'):'');
   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal});
   if (!response.ok) throw Error('Catalog unavailable ('+response.status+')');
   const page=await response.json();
-  const Items=page.edges.map(edge=>localTitle(edge.node.content,movie)).filter(Boolean);
+  // The search index sometimes disagrees with a title's own categories.
+  // Count every edge for pagination, but display only verified matches.
+  const range=facets.runtime?.split('-').map(Number);
+  const Items=page.edges.map(edge=>edge.node.content).filter(row=>{
+    if (facets.genre && !row.genres?.some(g=>g.shortName===facets.genre)) return false;
+    if (facets.exclude && row.genres?.some(g=>g.shortName===facets.exclude)) return false;
+    if (facets.country && !row.productionCountries?.includes(facets.country)) return false;
+    if (facets.age && movie!==facets.age.startsWith('TV-') && row.ageCertification!==facets.age) return false;
+    if (range && !(row.runtime>=range[0] && row.runtime<=range[1])) return false;
+    if (facets.votes && !(row.scoring?.imdbVotes>=+facets.votes)) return false;
+    if (minimum && !(row.scoring?.imdbScore>=+minimum)) return false;
+    if (year && (decade ? Math.floor(row.originalReleaseYear/10)*10!==parseInt(year,10) : row.originalReleaseYear!==+year)) return false;
+    return true;
+  }).map(row=>localTitle(row,movie)).filter(Boolean);
   // Rows without a usable external ID still occupy a position on the server.
   const next=offset+page.edges.length;
   const more=page.pageInfo.hasNextPage && page.edges.length>0 && next<page.totalCount;
