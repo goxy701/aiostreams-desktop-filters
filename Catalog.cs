@@ -70,8 +70,11 @@ static class Catalog {
         string react = Unique(discover,@"=([\w$]+)\.useMemo\(","React").Groups[1].Value;
         string jsx = Unique(discover,@"return\(0,([\w$]+)\.jsx\)\(","JSX").Groups[1].Value;
         var picker = Unique(source,@"function ([\w$]+)\(e\)\{let\{name:t,label:a,bare:n=!1,sections:i,value:s,onChange:r,className:l\}=e,\[o,d\]=([\w$]+)\.useState","picker");
-        var button = Unique(source,@"([\w$]+)=([\w$]+)\.forwardRef\(\(e,t\)=>\{let\{children:a,size:n,className:i,rounded:s=!1,contentWidth:r=!1,intent:l,leftIcon:o,rightIcon:d","button");
-        Require(button.Index < source.IndexOf(discover,StringComparison.Ordinal) && picker.Groups[2].Value==react &&
+        const string signature=".forwardRef((e,t)=>{let{children:a,size:n,className:i,rounded:s=!1,contentWidth:r=!1,intent:l,leftIcon:o,rightIcon:d";
+        int pos=source.IndexOf(signature,StringComparison.Ordinal);
+        Require(pos>=32 && pos==source.LastIndexOf(signature,StringComparison.Ordinal),"Unsupported Desktop layout: button");
+        var button = Unique(source.Substring(pos-32,32),@"(?<![\w$])([\w$]+)=([\w$]+)$","button");
+        Require(pos < source.IndexOf(discover,StringComparison.Ordinal) && picker.Groups[2].Value==react &&
             button.Groups[2].Value==react && collection.Contains("(0,"+jsx+".jsxs)"),"UI bindings changed");
         string bindings = string.Join(",",react,jsx,picker.Groups[1].Value,button.Groups[1].Value);
         string hook = "const useAioFilters=((F,D,fh,fR)=>{\n"+Resource("filters.js")+

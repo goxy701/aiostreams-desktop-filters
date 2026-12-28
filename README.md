@@ -6,7 +6,7 @@ Filter movies and shows by year or rating. Sort by title, rating or release year
 
 Unofficial, unsigned installer for Windows 10 and 11. No Node.js or admin rights needed.
 
-Close Desktop and run the wizard. Choose **Filters only** to keep your setup. A Windows task checks for compatible updates every minute and restores the filters.
+Close Desktop and run the wizard. Choose **Filters only** to keep your setup. A Windows task watches for Desktop updates and restores filters as soon as the app folder changes. It checks again every minute.
 
 ## Optional Movies & TV profile
 

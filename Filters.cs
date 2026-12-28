@@ -6,7 +6,7 @@ using System.Security.Principal;
 using System.Threading;
 
 [assembly: AssemblyTitle("AIOStreams Desktop Filters (unofficial)")]
-[assembly: AssemblyVersion("0.3.1.0")]
+[assembly: AssemblyVersion("0.3.2.0")]
 
 class Filters {
     static readonly string Programs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs");
@@ -38,11 +38,15 @@ class Filters {
         if (existing!=null) {
             dynamic old = existing.Definition.Actions[1];
             bool legacy = old.Arguments=="//B //NoLogo \""+Local("task.js")+"\" run";
-            Catalog.Require(legacy || (old.Path==Exe && old.Arguments=="repair"),"A different scheduled task uses this name.");
+            Catalog.Require(legacy || (old.Path==Exe && (old.Arguments=="repair" || old.Arguments=="watch")),"A different scheduled task uses this name.");
+            if ((mode=="pause" || mode=="remove") && old.Arguments=="watch") {
+                existing.Stop(0);
+                for (int i=0;i<100 && existing.State==4;i++) Thread.Sleep(25);
+            }
             if (mode=="remove") root.DeleteTask(TaskName,0);
             if (mode=="check") {
-                Catalog.Require(existing.Enabled && !legacy,"Run setup to enable automatic repair.");
-                Console.WriteLine("Windows task | last result {0} | next {1}",(int)existing.LastTaskResult,(DateTime)existing.NextRunTime);
+                Catalog.Require(existing.Enabled && !legacy && old.Arguments=="watch" && existing.State==4,"Run setup to enable automatic repair.");
+                Console.WriteLine("Update watcher running | next backup check {0}",(DateTime)existing.NextRunTime);
             }
         } else if (mode=="check") throw new InvalidOperationException("Automatic repair is off.");
         if (mode!="install") return;
@@ -55,13 +59,17 @@ class Filters {
         task.Settings.DisallowStartIfOnBatteries = false;
         task.Settings.StopIfGoingOnBatteries = false;
         task.Settings.MultipleInstances = 2;
-        task.Settings.ExecutionTimeLimit = "PT1M";
+        task.Settings.ExecutionTimeLimit = "PT0S";
+        task.Settings.AllowDemandStart = true;
+        task.Settings.StartWhenAvailable = true;
+        dynamic login = task.Triggers.Create(9);
+        login.UserId = user;
         dynamic timer = task.Triggers.Create(1);
         timer.StartBoundary = DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture);
         timer.Repetition.Interval = "PT1M";
         dynamic action = task.Actions.Create(0);
         action.Path = Exe;
-        action.Arguments = "repair";
+        action.Arguments = "watch";
         action.WorkingDirectory = Home;
         dynamic saved = root.RegisterTaskDefinition(TaskName,task,6,user,null,3);
         saved.Run(null);
@@ -90,6 +98,7 @@ class Filters {
         File.WriteAllText(Marker,"AIOStreams Desktop Filters");
         progress("Installing automatic repair");
         try {
+            Schedule("pause");
             if (!RunningInstalled)
                 Catalog.Write(Exe,File.ReadAllBytes(Self),()=>{});
             File.WriteAllText(Pending,"Waiting for Windows");
@@ -142,7 +151,29 @@ class Filters {
         return Catalog.Apply(Web,"check",()=>true);
     }
 
+    // Velopack moves a complete directory into place before starting Desktop.
+    // Watch its parent so no handle inside current prevents the swap.
+    internal static void Watch(string root,Func<bool> enabled,Func<int> repair) {
+        using (var changed=new AutoResetEvent(false))
+        using (var watcher=new FileSystemWatcher(root,"current")) {
+            watcher.NotifyFilter=NotifyFilters.DirectoryName;
+            watcher.Created+=(s,e)=>changed.Set();
+            watcher.Renamed+=(s,e)=>{ if (String.Equals(e.Name,"current",StringComparison.OrdinalIgnoreCase)) changed.Set(); };
+            watcher.Error+=(s,e)=>changed.Set();
+            watcher.EnableRaisingEvents=true;
+            while (enabled()) {
+                // A scanner may briefly hold the new startup file.
+                for (int i=0;repair()!=0 && i<5 && enabled();i++) Thread.Sleep(15*(i+1));
+                if (enabled()) changed.WaitOne(60000);
+            }
+        }
+    }
+
     static int Run(string command) {
+        if (command=="watch") {
+            Watch(Path.GetDirectoryName(Desktop),()=>File.Exists(Enabled),()=>Run("repair"));
+            return 0;
+        }
         if (command=="route-starter") {
             Catalog.Require(Installed && RunningInstalled,"Run this from the installed helper.");
             RouteLinks();

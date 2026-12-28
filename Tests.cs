@@ -51,9 +51,44 @@ class Tests {
             Check(scroll.ScrollableWidth==0 && next.ActualHeight>=38);
         }
     }
+    static void TestSwap() {
+        string root=Path.Combine(Path.GetTempPath(),"filters-watch-"+Guid.NewGuid());
+        Directory.CreateDirectory(root);
+        string current=Path.Combine(root,"current");
+        string src=Directory.GetFiles(Path.Combine(Filters.Desktop,"web","static","js"),"index.*.js")
+            .Single(f=>!f.Contains(".filters-"));
+        using (var ready=new System.Threading.AutoResetEvent(false)) {
+            int remaining=11;
+            var thread=new System.Threading.Thread(()=>Filters.Watch(root,()=>remaining>0,()=>{
+                if (remaining<=10) Catalog.Apply(Path.Combine(current,"web"),"install",()=>true);
+                remaining--;
+                ready.Set();
+                return 0;
+            })){IsBackground=true};
+            try {
+                thread.Start();
+                Check(ready.WaitOne(2000));
+                for(int i=0;i<10;i++) {
+                    string stage=Path.Combine(root,"packages","staged");
+                    string js=Path.Combine(stage,"web","static","js");
+                    Directory.CreateDirectory(js);
+                    File.Copy(src,Path.Combine(js,"index.swap.js"));
+                    File.WriteAllText(Path.Combine(stage,"web","index.html"),"<script defer src=\"static/js/index.swap.js\"></script>");
+                    if(Directory.Exists(current)) Directory.Move(current,Path.Combine(root,"old"+i));
+                    var clock=System.Diagnostics.Stopwatch.StartNew();
+                    Directory.Move(stage,current);
+                    Check(ready.WaitOne(3000));
+                    Console.WriteLine("Swap to repair: {0} ms",clock.ElapsedMilliseconds);
+                    Catalog.Apply(Path.Combine(current,"web"),"check",()=>true);
+                }
+                Check(thread.Join(2000));
+            } finally { Directory.Delete(root,true); }
+        }
+    }
     [STAThread]
     static void Main(string[] args) {
         Layout();
+        TestSwap();
         var web=Path.Combine(Path.GetTempPath(),"filters-"+Guid.NewGuid());
         var js=Path.Combine(web,"static","js");
         Directory.CreateDirectory(js);
@@ -81,10 +116,10 @@ class Tests {
             apply("check");
             apply("remove");
             Check(File.ReadAllText(html)==stock && File.ReadAllText(bundle)==src);
-            string renamed=Regex.Replace(src,@"\b(CW|CG|Tr|fh|fR|u2|yf)\b","Q$1");
+            string renamed=Regex.Replace(src,@"\b(CW|CG|Tr|fh|fR|u2|yf|CZ|Tu|fg|fC|u5|yb)\b","Q$1");
             File.WriteAllText(bundle,renamed);
             apply("install");
-            Check(File.ReadAllText(Directory.GetFiles(js,"*.filters-*.js").Single()).Contains("})(F,D,Qfh,QfR)"));
+            Check(Regex.IsMatch(File.ReadAllText(Directory.GetFiles(js,"*.filters-*.js").Single()),@"}[)][(]F,D,Qf[hg],Qf[RC][)]"));
             apply("remove");
             File.WriteAllText(bundle,src.Replace("800px\",[I.length","900px\",[I.length"));
             Reject(()=>apply("install"));

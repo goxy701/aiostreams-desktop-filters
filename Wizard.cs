@@ -153,7 +153,7 @@ sealed class Wizard {
         Page(1,"Ready to install","Only your Windows account will use this installation.","Install",()=>Install(download,create),Choose);
         if (download) Detail("AIOStreams Desktop 0.33.0","Download the official x64 app from GitHub, verify it and add a Start menu shortcut.");
         Detail("Desktop Filters",Filters.InstallPath);
-        Detail("Automatic repair","A Windows task checks local files every minute while you're signed in. It restores the filters after compatible updates.");
+        Detail("Automatic repair","A Windows task watches for Desktop updates while you're signed in. It repairs filters on folder changes and checks every minute.");
         if (create) {
             Note("aiometadata.stremio.ru and aiostreams-nightly.fortheweak.cloud receive your settings and separate generated logins. Windows encrypts your backup. P2P playback exposes your IP and uploads to peers.");
             var consent=new CheckBox {Content=Text("I agree to create the online starter profile.",14,true),VerticalContentAlignment=VerticalAlignment.Center};
