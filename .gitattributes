@@ -3,3 +3,5 @@
 *.js text eol=lf
 *.cjs text eol=lf
 *.md text eol=lf
+*.cs text eol=lf
+*.json text eol=lf

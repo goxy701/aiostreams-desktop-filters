@@ -1,0 +1,12 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+set "csc=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+if not exist "%csc%" set "csc=%SystemRoot%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
+set "args=/nologo /platform:anycpu /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /optimize+ /r:System.Security.dll /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll /resource:filters.js,filters.js /resource:starter.json,starter.json Filters.cs Catalog.cs Starter.cs DesktopDownload.cs"
+if /i "%1"=="test" (
+  "%csc%" /target:exe /main:Tests /out:Tests.exe %args% Tests.cs
+) else (
+  "%csc%" /target:winexe /out:DesktopFilters.exe %args%
+)
+exit /b %errorlevel%

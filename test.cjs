@@ -4,14 +4,17 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 // Run the actual installed components with text-only substitutes for Desktop's hooks.
-const web = path.join(process.env.LOCALAPPDATA,'Programs','AIOStreams Desktop','current','web');
+const web = process.argv[2] || path.join(process.env.LOCALAPPDATA,'Programs','AIOStreams Desktop','current','web');
 const relative = fs.readFileSync(path.join(web,'index.html'),'utf8').match(/static\/js\/index\.[\w.-]+\.filters-\w+\.js/)?.[0];
 assert(relative,'Install the patch before running grid tests');
 const stock = fs.readFileSync(path.join(web,relative.replace(/\.filters-\w+\.js$/,'.js')),'utf8');
-assert.equal(require('./patch.cjs').hash(stock),'71095d6633868e70a7e648ad48c49726e389f98658d707dcc2e79e3f22fc96a1',
-  'The mock grid tests require the reference Desktop build.');
-require('./install.cjs').apply(web,'check');
+const hash = text => require('node:crypto').createHash('sha256').update(text).digest('hex');
+assert(['71095d6633868e70a7e648ad48c49726e389f98658d707dcc2e79e3f22fc96a1',
+  'f3700b602c1399396fba06530f52823dbadc33aa2ae50417a4ee8b7bf068384a'].includes(hash(stock)),
+  'The mock grid tests require a reference Desktop build.');
 const code = fs.readFileSync(path.join(web,relative),'utf8');
+assert(relative.endsWith('.filters-'+hash(code).slice(0,12)+'.js'));
+new vm.Script(code);
 const part = (a,b) => code.slice(code.indexOf(a),code.indexOf(b,code.indexOf(a)));
 const items = [
   {Id:'1',Name:'Zulu',ProductionYear:2022,CommunityRating:7},

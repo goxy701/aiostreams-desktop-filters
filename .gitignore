@@ -1,4 +1,5 @@
-node.exe
+*.exe
+*.dat
 node_modules/
 *.zip
 *.log
