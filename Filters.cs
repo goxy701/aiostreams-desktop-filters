@@ -6,7 +6,7 @@ using System.Security.Principal;
 using System.Threading;
 
 [assembly: AssemblyTitle("AIOStreams Desktop Filters (unofficial)")]
-[assembly: AssemblyVersion("0.3.2.0")]
+[assembly: AssemblyVersion("0.3.3.0")]
 
 class Filters {
     static readonly string Programs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs");
@@ -52,7 +52,7 @@ class Filters {
         if (mode!="install") return;
         string user = WindowsIdentity.GetCurrent().Name;
         dynamic task = service.NewTask(0);
-        task.RegistrationInfo.Description = "Check the local AIOStreams Desktop catalog patch. No network access.";
+        task.RegistrationInfo.Description = "Restore Desktop filters and serve public JustWatch catalog pages to Desktop on loopback.";
         task.Principal.UserId = user;
         task.Principal.LogonType = 3;
         task.Principal.RunLevel = 0;
@@ -171,7 +171,14 @@ class Filters {
 
     static int Run(string command) {
         if (command=="watch") {
-            Watch(Path.GetDirectoryName(Desktop),()=>File.Exists(Enabled),()=>Run("repair"));
+            if (!File.Exists(Enabled)) return 0;
+            try {
+                using (var feed=CatalogFeed.Start())
+                    Watch(Path.GetDirectoryName(Desktop),()=>File.Exists(Enabled),()=>Run("repair"));
+            } catch (System.Net.HttpListenerException error) {
+                Report("Local catalog listener unavailable | Windows error "+error.ErrorCode);
+                return 1;
+            }
             return 0;
         }
         if (command=="restore-links") { RestoreLinks(); return 0; }

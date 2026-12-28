@@ -17,40 +17,50 @@ assert(nightly || ["4c15b0a5a7e06fcea2709b7c1c02e302787535bb819e6333b8904c297d89
 const code = fs.readFileSync(path.join(web,relative),'utf8');
 assert(relative.endsWith('.filters-'+hash(code).slice(0,12)+'.js'));
 new vm.Script(code);
-if (code.includes('function catalogServices(')) {
-  const services = fs.readFileSync(path.join(__dirname,'services.js'),'utf8').replaceAll('\r\n','\n');
-  assert(code.startsWith('(()=>{'+services));
-  const get = code.match(/get\(e,t,a\)\{if\(\(e==='\/Items'.*?\}\)\}/)[0];
-  const calls = [];
-  const client = vm.runInNewContext(services+';({'+get+',request:()=>42})',{
-    URLSearchParams,fetch:(url,opts)=>{
-      calls.push(url);
-      assert.equal(opts.credentials,'omit');
-      assert.equal(opts.headers,undefined);
-      return Promise.resolve({ok:true,json:()=>({results:[{id:123,title:'Example',release_date:'2024-01-01'}]})});
-    }
-  });
-  assert.equal(client.get('/Items',{ParentId:'original'}),42);
-  client.get('/Items',{ParentId:'local-movies-15',userId:'private'}).then(page=>{
-    assert.equal(page.Items[0].Id,'a1120100000000007bffffffff000000');
-    assert(!calls[0].includes('private'));
-  });
-  const selector = code.match(/Items:(catalogServices\(e\.Items.*?\.has\(e\.CollectionType\)\)\))/)[1];
-  const set = selector.match(/([\w$]+)\.has/)[1];
-  const select = Items => vm.runInNewContext(services+';'+selector,
-    {e:{Items},[set]:new Set(['movies','tvshows'])});
-  const pairs = ['Netflix','HBO Max','Disney Plus','Prime Video','Apple TV+'].flatMap(name =>
-    ['movies','tvshows'].map(type=>({Id:name+type,Name:name+(type==='movies'?' Movies':' TV'),CollectionType:type})));
-  const extras = ['Trending Movies','By Year','Drama','Action','By Language'].map(Name=>({Name,CollectionType:'movies'}));
-  const rows = select([...extras,...pairs,pairs[0]]);
-  assert.equal(rows.length,50);
-  assert.equal(rows.filter(i=>i.Id.startsWith('local-')).length,40);
-  assert.equal(new Set(rows.map(i=>i.Name)).size,25);
-  for(const row of pairs) assert(rows.some(r=>r.Id===row.Id));
-  assert.equal(new Set(rows.map(i=>i.Id)).size,50);
-  assert.equal(rows.filter(i=>i.Name==='Disney+').length,2);
-  assert.equal(select(extras).length,extras.length);
-}
+const services = fs.readFileSync(path.join(__dirname,'services.js'),'utf8').replaceAll('\r\n','\n')
+  .replace('/*providers*/[]',fs.readFileSync(path.join(__dirname,'providers.json'),'utf8').replaceAll('\r\n','\n').trim());
+assert(code.startsWith('(()=>{'+services));
+const get = code.match(/get\(e,t,a\)\{if\(\(e==='\/Items'.*?\}\)\}/)[0];
+const urls = [];
+const local = vm.runInNewContext(services+';({localViews,aioUnique,localTitle,client:{'+get+',request:()=>42}})',{
+  fetch:async(url,opts)=>{
+    urls.push(url);
+    assert.equal(opts.credentials,'omit');
+    assert.equal(opts.headers,undefined);
+    return {ok:true,json:async()=>({totalCount:500,pageInfo:{hasNextPage:true},edges:[
+      {node:{content:{externalIds:{tmdbId:"123"},title:'Example',originalReleaseYear:2024}}},
+      {node:{content:{externalIds:{},title:'No IDs'}}}
+    ]})};
+  }
+});
+assert.equal(local.client.get('/Items',{ParentId:'original'}),42);
+local.client.get('/Items',{ParentId:'local-movies-all',userId:'private',Genres:['2024','7','Top rated'],StartIndex:20,Limit:60}).then(page=>{
+  assert.equal(page.Items[0].Id,'a1120100000000007bffffffff000000');
+  assert.equal(page.aioNext,22);
+  assert.equal(urls[0],'http://127.0.0.1:47691/aiocatalog/movies/all/2024/7/IMDB_SCORE/20/60');
+});
+const selector = code.match(/Items:(catalogServices\(e\.Items.*?\.has\(e\.CollectionType\)\)\))/)[1];
+const set = selector.match(/([\w$]+)\.has/)[1];
+const select = Items => vm.runInNewContext(services+';'+selector,{e:{Items},[set]:new Set(['movies','tvshows'])});
+const pairs = ['Netflix','HBO Max','Disney Plus','Prime Video','Apple TV+'].flatMap(name =>
+  ['movies','tvshows'].map(type=>({Id:name+type,Name:name+(type==='movies'?' Movies':' TV'),CollectionType:type})));
+const extras = ['Trending Movies','By Year','Drama','Action','By Language'].map(Name=>({Name,CollectionType:'movies'}));
+const rows = select([...extras,...pairs,pairs[0]]);
+assert.equal(rows.length,52);
+assert.equal(rows.filter(i=>i.Id.startsWith('local-')).length,42);
+assert.equal(rows[0].Name,'All Movies');
+assert.equal(rows[1].Name,'All TV Shows');
+for(const row of pairs) assert(rows.some(r=>r.Id===row.Id));
+assert.equal(new Set(rows.map(i=>i.Id)).size,52);
+assert.equal(rows.filter(i=>i.Name==='Disney+').length,2);
+assert.equal(select(extras).length,extras.length);
+assert.equal(select(pairs).length,52);
+assert.equal(local.aioUnique([
+  {Id:'1',Name:'Dune',Type:'Movie',ProviderIds:{Tmdb:'1',Imdb:'tt0000001'}},
+  {Id:'2',Name:'Dune',Type:'Movie',ProviderIds:{Tmdb:'1'}},
+  {Id:'3',Name:'Dune',Type:'Movie',ProviderIds:{Tmdb:'2'}},
+  {Id:'4',Name:'Dune',Type:'Series',ProviderIds:{Tmdb:'1'}}
+]).length,3);
 const part = (a,b) => code.slice(code.indexOf(a),code.indexOf(b,code.indexOf(a)));
 const items = [
   {Id:'1',Name:'Zulu',ProductionYear:2022,CommunityRating:7},
@@ -67,11 +77,11 @@ const F = {useState(initial){
   const i=cursor++;
   return [state[i]??initial,v=>state[i]=v];
 },useEffect:fn=>fn(),useMemo:fn=>fn()};
-const scope = {localViews:new Map(),F,D:{jsx,jsxs:jsx},pM:()=>({}),u2:()=>query,yf:noop,fh:'picker',fR:'button',
+const scope = {...local,F,D:{jsx,jsxs:jsx},pM:()=>({}),u2:()=>query,yf:noop,fh:'picker',fR:'button',
   CO:'grid',uK:()=>({data:{Items:[{Id:'test',Name:'Example'}]}}),u6:()=>({}),
   e6:()=>({stock:false}),Cq:[],CT:()=>[],CP:()=>[{}],CV:[],CW:[{kind:'Movie',label:'Movies'}],
   CK:()=> 'Movie',e4:()=>false,u4:noop,uX:noop,eo:{get:noop,set:noop},a1:1,
-  ff:'page',fg:'header',CD:'tabs',O:{R:{_:noop}},U:{x:noop}};
+  ff:'page',fg:'header',CB:'picker',CD:'tabs',O:{R:{_:noop}},U:{x:noop}};
 if (nightly) Object.assign(scope,{
   pA:scope.pM,uX:scope.uK,u9:scope.u6,CH:scope.Cq,CL:scope.CT,CO:scope.CP,CY:scope.CV,
   CG:scope.CW,CQ:scope.CK,u8:noop,u5:scope.u2,uZ:noop,yb:noop,z:scope.O,fv:'page',fb:'header',
@@ -95,7 +105,7 @@ for (const render of [()=>(nightly?scope.CZ:scope.CG)({viewId:'test'}).children.
   calls=0;
   const draw=()=>{cursor=0;return render().children};
   const [controls,grid]=draw();
-  assert.deepEqual(Array.from(grid.children.items),items);
+  assert.deepEqual(Array.from(grid.children.items),items.slice(0,3));
   controls.children[1].onChange('8');
   const [filtered,result]=draw();
   assert.equal(result.children.items.length,1);
@@ -114,6 +124,39 @@ for (const render of [()=>(nightly?scope.CZ:scope.CG)({viewId:'test'}).children.
   assert.equal(calls,2);
   query.isFetching=false;
   filtered.children[5].onClick();
-  assert.deepEqual(Array.from(draw()[1].children.items),items);
+  assert.deepEqual(Array.from(draw()[1].children.items),items.slice(0,3));
 }
-console.log('Both grids, sorting, filtering, paging, pause and reset passed.');
+for(const parent of ['local-movies-all','local-tvshows-all']) {
+  state.length=0;
+  let options;
+  const useItems=(id,opts)=>{options=opts;return {...query,data:{pages:[{Items:items,TotalRecordCount:930}]}}};
+  scope.u5=scope.u2=useItems;
+  scope.uX=scope.uK=()=>({data:{Items:rows}});
+  const draw=()=>{cursor=0;return (nightly?scope.CZ:scope.CG)({viewId:parent}).children.children[1].children};
+  draw()[0].children[0].onChange('2023');
+  draw()[0].children[1].onChange('8');
+  draw()[0].children[2].onChange('Top rated');
+  const [controls,grid]=draw();
+  assert.deepEqual(Array.from(options.genre),['2023','8','Top rated']);
+  assert.equal(grid.children.items.length,1);
+  assert.equal(controls.children[4].children,'Load more');
+  controls.children[5].onClick();
+  assert.equal(draw()[1].children.items.length,3);
+}
+let destination;
+scope.fm=scope.fd="";
+scope.pR=scope.p_=id=>{destination=id};
+scope.pp=scope.pc=id=>id;
+scope.CQ=scope.CK=item=>item?.CollectionType==='tvshows'?'Series':'Movie';
+scope.CG=nightly?[{kind:'Movie'},{kind:'Series'}]:scope.CG;
+scope.CW=nightly?scope.CW:[{kind:'Movie'},{kind:'Series'}];
+for (const type of ['movies','tvshows']) {
+  state.length=0;
+  cursor=0;
+  const result=(nightly?scope.CZ:scope.CG)({viewId:'local-'+type+'-15'});
+  const button=result.children.children[1].children[0].children[6];
+  assert.equal(button.children,'All services');
+  button.onClick();
+  assert.equal(destination,'local-'+type+'-all');
+}
+console.log('Both grids, All navigation, deduplication, filters, paging, pause and reset passed.');

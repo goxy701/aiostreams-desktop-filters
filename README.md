@@ -8,9 +8,13 @@ Unofficial, unsigned installer for Windows 10 and 11. No Node.js or admin rights
 
 Close Desktop and run the wizard. Choose **Filters only** to keep your setup. A Windows task watches for Desktop updates and restores filters as soon as the app folder changes. It checks again every minute.
 
-## Local catalogs
+## Local catalogs in the development build
 
-Desktop fills missing services on the original Movies & TV preset using public AIOMetadata previews. Each added row shows up to 20 titles. Select a year for a fresh list. AIOMetadata and TMDB receive requests for titles and posters. No profile changes or login required.
+In Discover, pick **All Movies** or **All TV Shows** to browse 25 US services together. Use **All services** to return from a provider. Matching IMDb or TMDB IDs appear once.
+
+Year and IMDb rating apply before paging on local rows. JustWatch returns up to 1,999 results per search. Narrow broad searches by year or rating. Oldest and Z-A sort loaded titles only.
+
+The Windows helper listens on this PC at `127.0.0.1:47691`. It sends public catalog queries to JustWatch without account details. Posters load from JustWatch. Your original profile stays unchanged.
 
 ## Optional Movies & TV profile
 

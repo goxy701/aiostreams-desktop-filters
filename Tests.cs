@@ -89,6 +89,21 @@ class Tests {
     static void Main(string[] args) {
         Layout();
         TestSwap();
+        string combined=CatalogFeed.Query("/aiocatalog/movies/all/2024/7/IMDB_SCORE/20/60");
+        Check(combined.Contains("MOVIE") && combined.Contains("min:2024,max:2024") &&
+              combined.Contains("imdbScore:{min:7}") && combined.Contains("IMDB_SCORE") &&
+              combined.Contains("MjA="));
+        var providers=new JavaScriptSerializer().Deserialize<string[][]>(Catalog.Resource("providers.json"));
+        Check(providers.Length==25);
+        foreach(var row in providers) {
+            var one=CatalogFeed.Query("/aiocatalog/tvshows/"+row[1]+"/0/0/POPULAR/0/20");
+            Check(one.Contains("SHOW"));
+            foreach(string code in row[2].Split(',')) Check(combined.Contains(code) && one.Contains(code));
+        }
+        Check(CatalogFeed.Query("/aiocatalog/movies/all/0/0/POPULAR/1900/99")!=null);
+        Check(CatalogFeed.Query("/aiocatalog/movies/all/0/0/POPULAR/1900/100")==null);
+        Check(CatalogFeed.Query("/aiocatalog/movies/9999/0/0/POPULAR/0/20")==null);
+        Console.WriteLine("All 25 providers, combined filters and paging boundaries passed.");
         var web=Path.Combine(Path.GetTempPath(),"filters-"+Guid.NewGuid());
         var js=Path.Combine(web,"static","js");
         Directory.CreateDirectory(js);

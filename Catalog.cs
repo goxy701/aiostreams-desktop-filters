@@ -41,22 +41,32 @@ static class Catalog {
         Require(Hash(shape)==expected, "Desktop changed its catalog layout. Wait for a compatible filter release.");
         return body;
     }
-    static string Patch(string body, string q, string items, string enabled, string jsx) {
+    static string Patch(string body, string q, string items, string enabled, string jsx, string react) {
         Action<string,string> replace = (before,after) => {
             int pos = body.IndexOf(before,StringComparison.Ordinal);
             Require(pos>=0 && pos==body.LastIndexOf(before,StringComparison.Ordinal),"Catalog code changed");
             body = body.Replace(before,after);
         };
         string raw = q+".data?.pages.flatMap(e=>e.Items??[])??[]";
-        replace(items+"="+raw,"extra=useAioFilters("+q+","+raw+","+enabled+","+(q=="S"?"a":"t")+"),"+items+"=extra.items");
-        replace("(()=>{"+q+".hasNextPage","(()=>{!extra.active&&"+q+".hasNextPage");
-        replace("\"800px\",[","\"800px\",[extra.active,");
+        string parent=q=="S"?"a":"t";
+        // Include the selection in Desktop's query key. Native libraries keep their own genre.
+        replace(","+q+"=",",aioPrefs="+react+".useState(['','','']),"+q+"=");
+        if(q=="S") {
+            replace("{filter:p,types:d","{genre:localViews.has(a)?aioPrefs[0]:void 0,filter:p,types:d");
+            replace("t.Name===d?.Name","(t.Name===d?.Name||localViews.get(a)?.provider==='all'&&localViews.get(t.Id)?.provider==='all')");
+            var filter=Unique(body,@"\(0,[\w$]+\.jsx\)\([\w$]+,\{pick:""press"",name:""filter""","filter");
+            replace(filter.Value,"!localViews.has(a)&&"+filter.Value);
+        } else replace("types:a,genre:n})","types:a,genre:localViews.has(t)?aioPrefs[0]:n})");
+        string all = q=="S" ? ",o.some(v=>v.Id==='local-movies-all')&&localViews.get(a)?.provider!=='all'?()=>M(b==='Movie'?'local-movies-all':'local-tvshows-all',b):null" : "";
+        replace(items+"="+raw,"extra=useAioFilters("+q+","+raw+","+enabled+","+parent+",aioPrefs"+all+"),"+items+"=extra.items");
+        replace("(()=>{"+q+".hasNextPage","(()=>{!extra.manual&&!extra.failed&&"+q+".hasNextPage");
+        replace("\"800px\",[","\"800px\",[extra.manual,extra.key,");
         string grid = "(0,"+jsx+".jsx)(\"div\",{\"data-nav-start\":!0";
         replace("children:["+grid,"children:[extra.controls,"+grid);
-        replace("!"+q+".isLoading&&!"+items+".length","!extra.loading&&!"+q+".isLoading&&!"+items+".length");
+        replace("!"+q+".isLoading&&!"+items+".length","!extra.loading&&!extra.failed&&!"+q+".isLoading&&!"+items+".length");
         if (q=="S") {
-            replace("C=u||!S.hasNextPage","C=extra.active?void 0:u||!S.hasNextPage");
-            replace("S.isError?", "S.isError&&!S.data?");
+            replace("C=u||!S.hasNextPage","C=extra.active||extra.local?void 0:u||!S.hasNextPage");
+            replace("S.isError?", "S.isError&&!S.data&&!extra.local?");
         }
         return body;
     }
@@ -81,16 +91,21 @@ static class Catalog {
         const string image="if(!t||!n)return null;let s=\"Backdrop\"===a?";
         Require(source.Contains(get) && source.Contains(image),"Desktop catalog client changed");
         source=source.Replace(get,get.Replace("return this.request","if((e==='/Items'||e==='/Genres')&&localViews.has(t?.ParentId))return localCatalog(e,t,a);return this.request"))
-                     .Replace(image,@"if(typeof n==='string'&&/^local-poster:\/[^/]+[.]jpg$/.test(n))return 'https://image.tmdb.org/t/p/w500'+n.slice(13);"+image);
+                     .Replace(image,@"if(typeof n==='string'&&/^local-jw:[0-9]+$/.test(n))return 'https://images.justwatch.com/poster/'+n.slice(9)+'/s592';"+image);
+        const string page="getNextPageParam:(e,t)=>{let a=t.reduce";
+        const string home="()=>c.data?.pages.flatMap(e=>e.Items??[])??[]";
+        Require(source.Contains(page) && source.Contains(home),"Desktop paging changed");
+        source=source.Replace(page,"getNextPageParam:(e,t)=>{if(e.aioNext!==void 0)return e.aioNext??void 0;let a=t.reduce")
+                     .Replace(home,"()=>aioUnique(c.data?.pages.flatMap(e=>e.Items??[])??[])");
         // The client and the grids may live in separate bundled modules.
-        source = source.Insert("(()=>{".Length,Resource("services.js")+"\n");
+        source = source.Insert("(()=>{".Length,Resource("services.js").Replace("/*providers*/[]",Resource("providers.json").Trim())+"\n");
         string hook = "const useAioFilters=((F,D,fh,fR)=>{\n"+Resource("filters.js")+
             "\nreturn useAioFilters;\n})("+bindings+");\n";
         // Home and Discover share this selector, including cached server responses.
         var views = Unique(source,@"Items:e\.Items\?\.filter\(e=>!e\.CollectionType\|\|[\w$]+\.has\(e\.CollectionType\)\)","library selector");
         source = source.Replace(views.Value,"Items:catalogServices("+views.Value.Substring(6)+")");
-        return source.Replace(discover,hook+Patch(discover,"S","I","!u",jsx))
-                     .Replace(collection,Patch(collection,"s","r","true",jsx));
+        return source.Replace(discover,hook+Patch(discover,"S","I","!u",jsx,react))
+                     .Replace(collection,Patch(collection,"s","r","true",jsx,react));
     }
     public static void Write(string file, byte[] data, Action verify) {
         string temp = file+"."+Guid.NewGuid()+".tmp";
