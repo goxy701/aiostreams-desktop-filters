@@ -1,27 +1,21 @@
 # AIOStreams Desktop Filters
 
-Filter movies and shows by year and rating. Sort by title, rating or release year.
+Filter movies and shows by year or rating. Sort by title, rating or release year.
 
-[Download v0.3.0 beta for Windows](https://github.com/goxy701/aiostreams-desktop-filters/releases/download/v0.3.0/DesktopFilters-Setup-v0.3.0.exe) - [Source and checksums](https://github.com/goxy701/aiostreams-desktop-filters/releases/tag/v0.3.0)
+[Download v0.3.1 beta for Windows](https://github.com/goxy701/aiostreams-desktop-filters/releases/download/v0.3.1/DesktopFilters-Setup-v0.3.1.exe) - [Source and checksums](https://github.com/goxy701/aiostreams-desktop-filters/releases/tag/v0.3.1)
 
 Unofficial, unsigned installer for Windows 10 and 11. No Node.js or admin rights needed.
 
-## Install
-
-Close Desktop and run the wizard. Choose **Filters only** to keep your profile. Select **Next**, review the changes and select **Install**.
-
-A Windows task checks local files every minute to restore filters after compatible updates. Manage filters from the Start menu or uninstall through Windows Settings.
+Close Desktop and run the wizard. Choose **Filters only** to keep your setup. A Windows task checks for compatible updates every minute and restores the filters.
 
 ## Optional Movies & TV profile
 
-With your consent, setup creates separate logins on `aiometadata.stremio.ru` and `aiostreams-nightly.fortheweak.cloud`. Both hosts see your IP. Windows encrypts the local login backup. Uninstalling keeps it.
+New profiles get movie and TV catalogs for 10 US streaming services. Existing profiles keep their catalogs.
 
-The profile uses P2P only. Playback shares your IP and uploads to peers. To opt in, open **Settings - Player - Streaming on this device - Play torrent versions**.
+Setup creates logins on `aiometadata.stremio.ru` and `aiostreams-nightly.fortheweak.cloud`. Both hosts see your IP. Windows encrypts the local login backup. Uninstalling keeps it.
 
-## Local build after v0.3.0
+Under **Saved profile**, set your Desktop and Start menu shortcuts to check filters before launch and open Movies & TV. You can restore the original shortcuts there.
 
-Movies & TV includes 10 US streaming services with separate movie and series lists. Existing profiles keep their catalogs.
-
-Under **Saved profile**, you can set the Desktop and Start menu shortcuts to check filters before opening Movies & TV. Restore the original shortcuts there or uninstall filters.
+Playback uses P2P, shares your IP and uploads to peers. To opt in, open **Settings - Player - Streaming on this device - Play torrent versions**.
 
 Build with `build.cmd`. [Report a bug](https://github.com/goxy701/aiostreams-desktop-filters/issues) without credentials or profile links.
