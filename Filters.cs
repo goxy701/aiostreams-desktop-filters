@@ -174,6 +174,7 @@ class Filters {
             Watch(Path.GetDirectoryName(Desktop),()=>File.Exists(Enabled),()=>Run("repair"));
             return 0;
         }
+        if (command=="restore-links") { RestoreLinks(); return 0; }
         if (command=="route-starter") {
             Catalog.Require(Installed && RunningInstalled,"Run this from the installed helper.");
             RouteLinks();

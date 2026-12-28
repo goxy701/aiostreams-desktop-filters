@@ -77,8 +77,12 @@ static class Catalog {
         Require(pos < source.IndexOf(discover,StringComparison.Ordinal) && picker.Groups[2].Value==react &&
             button.Groups[2].Value==react && collection.Contains("(0,"+jsx+".jsxs)"),"UI bindings changed");
         string bindings = string.Join(",",react,jsx,picker.Groups[1].Value,button.Groups[1].Value);
+        source = source.Replace(discover,Resource("services.js")+"\n"+discover);
         string hook = "const useAioFilters=((F,D,fh,fR)=>{\n"+Resource("filters.js")+
             "\nreturn useAioFilters;\n})("+bindings+");\n";
+        // Home and Discover share this selector, including cached server responses.
+        var views = Unique(source,@"Items:e\.Items\?\.filter\(e=>!e\.CollectionType\|\|[\w$]+\.has\(e\.CollectionType\)\)","library selector");
+        source = source.Replace(views.Value,"Items:catalogServices("+views.Value.Substring(6)+")");
         return source.Replace(discover,hook+Patch(discover,"S","I","!u",jsx))
                      .Replace(collection,Patch(collection,"s","r","true",jsx));
     }

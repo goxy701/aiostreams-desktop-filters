@@ -17,6 +17,20 @@ assert(nightly || ["4c15b0a5a7e06fcea2709b7c1c02e302787535bb819e6333b8904c297d89
 const code = fs.readFileSync(path.join(web,relative),'utf8');
 assert(relative.endsWith('.filters-'+hash(code).slice(0,12)+'.js'));
 new vm.Script(code);
+if (code.includes('function catalogServices(')) {
+  const selector = code.match(/Items:(catalogServices\(e\.Items.*?\.has\(e\.CollectionType\)\)\))/)[1];
+  const set = selector.match(/([\w$]+)\.has/)[1];
+  const select = Items => vm.runInNewContext(fs.readFileSync(path.join(__dirname,'services.js'),'utf8')+';'+selector,
+    {e:{Items},[set]:new Set(['movies','tvshows'])});
+  const pairs = ['Netflix','HBO Max','Disney Plus','Prime Video','Apple TV+'].flatMap(name =>
+    ['movies','tvshows'].map(type=>({Id:name+type,Name:name+(type==='movies'?' Movies':' TV'),CollectionType:type})));
+  const extras = ['Trending Movies','By Year','Drama','Action','By Language'].map(Name=>({Name,CollectionType:'movies'}));
+  const rows = select([...extras,...pairs,pairs[0]]);
+  assert.equal(rows.length,10);
+  assert.equal(new Set(rows.map(i=>i.Id)).size,10);
+  assert.equal(rows.filter(i=>i.Name==='Disney+').length,2);
+  assert.equal(select(extras).length,extras.length);
+}
 const part = (a,b) => code.slice(code.indexOf(a),code.indexOf(b,code.indexOf(a)));
 const items = [
   {Id:'1',Name:'Zulu',ProductionYear:2022,CommunityRating:7},
