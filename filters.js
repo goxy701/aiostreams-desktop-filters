@@ -23,11 +23,24 @@ function aioSelect(items, year, minimum, order) {
   return result;
 }
 
-function useAioFilters(query, raw, enabled) {
+function useAioFilters(query, raw, enabled, parent) {
   const [year, changeYear] = F.useState('');
   const [minimum, changeMinimum] = F.useState('');
   const [order, changeOrder] = F.useState('');
   const [limit, setLimit] = F.useState(300);
+  const [selection, setSelection] = F.useState(null);
+  const localYear = year && localViews.has(parent);
+  F.useEffect(()=>{
+    if (!localYear) return;
+    const controller = new AbortController();
+    setSelection(null);
+    localCatalog('/Items',{ParentId:parent},controller.signal,year)
+      .then(page=>setSelection({parent,year,items:page.Items}))
+      .catch(()=>{ if (!controller.signal.aborted) setSelection({parent,year,items:[],error:true}); });
+    return ()=>controller.abort();
+  },[localYear,parent,year]);
+  const selected=selection?.year===year && selection?.parent===parent;
+  if (localYear) raw=selected?selection.items:[];
   const active = enabled && !!(year || minimum || order);
   const items = active ? aioSelect(raw, year, minimum, order) : raw;
   const more = active && query.hasNextPage;
@@ -48,7 +61,7 @@ function useAioFilters(query, raw, enabled) {
       picker('rating','Any rating',[9,8,7,6,5],minimum,changeMinimum,'+'),
       picker('catalog-order','Catalog order',['Top rated','Newest','Oldest','A-Z','Z-A'],order,changeOrder),
       active && D.jsx('span',{className:'text-[--muted]',children:
-        items.length+' matches / '+raw.length+' loaded'+(more?' (partial)':'')}),
+        (localYear && selected && selection.error) ? 'Catalog unavailable' : items.length+' matches / '+raw.length+' loaded'+(more?' (partial)':'')}),
       more && D.jsx(fR,{size:'xs',intent:'gray-basic',onClick:()=>{
         setLimit(loading ? 0 : raw.length+1000);
         if (query.isError) query.fetchNextPage({cancelRefetch:false});
@@ -58,5 +71,5 @@ function useAioFilters(query, raw, enabled) {
       },children:'Reset'})
     ]
   });
-  return {items, controls, active, loading};
+  return {items, controls, active, loading:loading || !!localYear && !selected};
 }

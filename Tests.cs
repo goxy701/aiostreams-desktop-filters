@@ -137,7 +137,7 @@ class Tests {
         Func<string,object,Json> mock=(url,body)=>{
             if(body==null) {
                 Check(url.EndsWith("/stremio/"+id+"/manifest.json"));
-                return new Json{{"catalogs",new int[20]}};
+                return new Json{{"catalogs",new int[50]}};
             }
             ++writes;
             string json=new JavaScriptSerializer().Serialize(body);
@@ -173,7 +173,7 @@ class Tests {
                 Reject(()=>DesktopDownload.Extract(args[1],dir));
                 string stable=Path.Combine(dir,"current","web");
                 string patched=Catalog.Apply(stable,"install",()=>true);
-                Check(patched.Contains("filters-238da4a8ab86"));
+                Check(patched.Contains(".filters-") && Catalog.Apply(stable,"check",()=>true)==patched);
                 Catalog.Apply(stable,"remove",()=>true);
                 Console.WriteLine("Verified portable extraction, digest rejection, no overwrite, stable build patch and rollback.");
             } finally { if (Directory.Exists(dir)) Directory.Delete(dir,true); }

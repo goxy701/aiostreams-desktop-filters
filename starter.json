@@ -385,6 +385,546 @@
             }
           }
         }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.crunchyroll",
+        "type": "movie",
+        "name": "Crunchyroll",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "283",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.crunchyroll",
+        "type": "series",
+        "name": "Crunchyroll",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "283",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.amc-plus",
+        "type": "movie",
+        "name": "AMC+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "526",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.amc-plus",
+        "type": "series",
+        "name": "AMC+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "526",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.discovery-plus",
+        "type": "movie",
+        "name": "Discovery+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "520",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.discovery-plus",
+        "type": "series",
+        "name": "Discovery+",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "520",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.tubi",
+        "type": "movie",
+        "name": "Tubi",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "73",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.tubi",
+        "type": "series",
+        "name": "Tubi",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "73",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.pluto-tv",
+        "type": "movie",
+        "name": "Pluto TV",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "300",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.pluto-tv",
+        "type": "series",
+        "name": "Pluto TV",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "300",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.roku",
+        "type": "movie",
+        "name": "The Roku Channel",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "207",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.roku",
+        "type": "series",
+        "name": "The Roku Channel",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "207",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.plex",
+        "type": "movie",
+        "name": "Plex",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "538",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.plex",
+        "type": "series",
+        "name": "Plex",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "538",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.britbox",
+        "type": "movie",
+        "name": "BritBox",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "151",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.britbox",
+        "type": "series",
+        "name": "BritBox",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "151",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.shudder",
+        "type": "movie",
+        "name": "Shudder",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "99",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.shudder",
+        "type": "series",
+        "name": "Shudder",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "99",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.fubo",
+        "type": "movie",
+        "name": "Fubo",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "257",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.fubo",
+        "type": "series",
+        "name": "Fubo",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "257",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.viki",
+        "type": "movie",
+        "name": "Rakuten Viki",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "344",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.viki",
+        "type": "series",
+        "name": "Rakuten Viki",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "344",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.hidive",
+        "type": "movie",
+        "name": "HIDIVE",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "430",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.hidive",
+        "type": "series",
+        "name": "HIDIVE",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "430",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.curiosity-stream",
+        "type": "movie",
+        "name": "Curiosity Stream",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "190",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.curiosity-stream",
+        "type": "series",
+        "name": "Curiosity Stream",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "190",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.kanopy",
+        "type": "movie",
+        "name": "Kanopy",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "191",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.kanopy",
+        "type": "series",
+        "name": "Kanopy",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "191",
+              "watch_region": "US",
+              "with_watch_monetization_types": "flatrate"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.movie.streaming.vix",
+        "type": "movie",
+        "name": "ViX",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "457",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
+      },
+      {
+        "id": "tmdb.discover.series.streaming.vix",
+        "type": "series",
+        "name": "ViX",
+        "enabled": true,
+        "showInHome": true,
+        "source": "tmdb",
+        "metadata": {
+          "discover": {
+            "params": {
+              "sort_by": "popularity.desc",
+              "with_watch_providers": "457",
+              "watch_region": "US",
+              "with_watch_monetization_types": "ads|free"
+            }
+          }
+        }
       }
     ]
   },

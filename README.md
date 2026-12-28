@@ -8,9 +8,13 @@ Unofficial, unsigned installer for Windows 10 and 11. No Node.js or admin rights
 
 Close Desktop and run the wizard. Choose **Filters only** to keep your setup. A Windows task watches for Desktop updates and restores filters as soon as the app folder changes. It checks again every minute.
 
+## Local catalogs
+
+Desktop fills missing services on the original Movies & TV preset using public AIOMetadata previews. Each added row shows up to 20 titles. Select a year for a fresh list. AIOMetadata and TMDB receive requests for titles and posters. No profile changes or login required.
+
 ## Optional Movies & TV profile
 
-New profiles get movie and TV catalogs for 10 US streaming services. Existing profiles keep their catalogs.
+New profiles get movie and TV catalogs for 25 US streaming services. Existing profiles keep their catalogs.
 
 Setup creates logins on `aiometadata.stremio.ru` and `aiostreams-nightly.fortheweak.cloud`. Both hosts see your IP. Windows encrypts the local login backup. Uninstalling keeps it.
 

@@ -140,7 +140,7 @@ sealed class Wizard {
             "Close AIOStreams Desktop before installing. Your existing settings stay in place.",
             "Next",Review,manage?(Action)Manage:null,"Manage");
         var local=Choice("Filters only","Filter by year and rating. Sort by rating, release year or title.",!online);
-        var starter=Choice("Filters and Movies & TV","Add movies and shows from 10 services, Torrentio and OpenSubtitles using a separate online profile.",online);
+        var starter=Choice("Filters and Movies & TV","Add movies and shows from 25 services, Torrentio and OpenSubtitles using a separate online profile.",online);
         local.Checked+=(s,e)=>online=false;
         starter.Checked+=(s,e)=>online=true;
         Note(missing?"Desktop requires a 31 MB download. If you already use a portable copy elsewhere, cancel to avoid a second installation.":

@@ -48,7 +48,7 @@ static class Catalog {
             body = body.Replace(before,after);
         };
         string raw = q+".data?.pages.flatMap(e=>e.Items??[])??[]";
-        replace(items+"="+raw,"extra=useAioFilters("+q+","+raw+","+enabled+"),"+items+"=extra.items");
+        replace(items+"="+raw,"extra=useAioFilters("+q+","+raw+","+enabled+","+(q=="S"?"a":"t")+"),"+items+"=extra.items");
         replace("(()=>{"+q+".hasNextPage","(()=>{!extra.active&&"+q+".hasNextPage");
         replace("\"800px\",[","\"800px\",[extra.active,");
         string grid = "(0,"+jsx+".jsx)(\"div\",{\"data-nav-start\":!0";
@@ -77,7 +77,13 @@ static class Catalog {
         Require(pos < source.IndexOf(discover,StringComparison.Ordinal) && picker.Groups[2].Value==react &&
             button.Groups[2].Value==react && collection.Contains("(0,"+jsx+".jsxs)"),"UI bindings changed");
         string bindings = string.Join(",",react,jsx,picker.Groups[1].Value,button.Groups[1].Value);
-        source = source.Replace(discover,Resource("services.js")+"\n"+discover);
+        const string get="get(e,t,a){return this.request(\"GET\",e,{query:t,signal:a})}";
+        const string image="if(!t||!n)return null;let s=\"Backdrop\"===a?";
+        Require(source.Contains(get) && source.Contains(image),"Desktop catalog client changed");
+        source=source.Replace(get,get.Replace("return this.request","if((e==='/Items'||e==='/Genres')&&localViews.has(t?.ParentId))return localCatalog(e,t,a);return this.request"))
+                     .Replace(image,@"if(typeof n==='string'&&/^local-poster:\/[^/]+[.]jpg$/.test(n))return 'https://image.tmdb.org/t/p/w500'+n.slice(13);"+image);
+        // The client and the grids may live in separate bundled modules.
+        source = source.Insert("(()=>{".Length,Resource("services.js")+"\n");
         string hook = "const useAioFilters=((F,D,fh,fR)=>{\n"+Resource("filters.js")+
             "\nreturn useAioFilters;\n})("+bindings+");\n";
         // Home and Discover share this selector, including cached server responses.
