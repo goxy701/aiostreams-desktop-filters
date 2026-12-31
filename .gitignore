@@ -10,4 +10,7 @@ status.txt
 enabled
 pending
 managed-by-aio-filters
+filters-disabled
 index.*.js
+__pycache__/
+*.pyc
